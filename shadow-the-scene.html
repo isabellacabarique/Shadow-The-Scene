@@ -852,19 +852,19 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-heigh
 // ── Access gate ───────────────────────────────────────────────────────────────
 (function(){
   const prog=new URLSearchParams(location.search).get('p')||'';
-  const isInmersion=prog==='inmersion';
+  const isFluency=prog==='fluency';
 
   const configs={
     default:{
       desc:'Desbloqueas el Listening Lab al llegar al <strong>nivel 2 (Observer Alpha)</strong>. Escribe la contraseña para entrar.',
       footer:'¿Ya eres Observer Alpha o estás en un nivel más arriba y no tienes la contraseña?<br><a href="https://wa.me/573023629834?text=Hola%20Santi%2C%20soy%20Observer%20Alpha%20y%20necesito%20la%20contrase%C3%B1a%20del%20Listening%20Lab" target="_blank">Escríbele a Santi</a>'
     },
-    inmersion:{
+    fluency:{
       desc:'Desbloqueas el Listening Lab cuando hayas llegado al <strong>plan de inmersión #7: "Consolida tu plan de acción"</strong>. Escribe la contraseña para entrar.',
       footer:'¿Ya completaste el plan #7 y no tienes la contraseña?<br><a href="https://wa.me/573023629834?text=Hola%20Santi%2C%20complet%C3%A9%20el%20plan%20de%20inmersi%C3%B3n%20%237%20y%20necesito%20la%20contrase%C3%B1a%20del%20Listening%20Lab" target="_blank">Escríbele a Santi</a>'
     }
   };
-  const cfg=isInmersion?configs.inmersion:configs.default;
+  const cfg=isFluency?configs.fluency:configs.default;
   document.getElementById('gate-desc').innerHTML=cfg.desc;
   document.getElementById('gate-footer').innerHTML=cfg.footer;
 
