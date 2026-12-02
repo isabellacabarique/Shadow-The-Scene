@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow the Scene · Listening Lab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.29.0/dist/tabler-icons.min.css" rel="stylesheet">
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://player.vimeo.com/api/player.js"></script>
+<style>
+:root {
+  --bg:#1a2a4a; --card:#1e3564; --card2:#243d72;
+  --green:#4caf50; --orange:#ff9800; --purple:#9c27b0; --red:#e53935;
+  --blue:#4c8eff; --light:#b0c4de;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── ACCESS GATE ── */
+#access-gate{position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:flex;align-items:center;justify-content:center;padding:20px;}
+#access-gate.hidden{display:none;}
+.gate-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:24px;padding:44px 36px;max-width:400px;width:100%;text-align:center;
+  display:flex;flex-direction:column;gap:14px;}
+.gate-lock{font-size:2.4rem;width:72px;height:72px;border-radius:50%;
+  background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;
+  margin:0 auto;}
+.gate-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#64b5f6;}
+.gate-title{font-size:1.55rem;font-weight:700;color:#fff;line-height:1.25;}
+.gate-desc{font-size:.9rem;color:rgba(255,255,255,.6);line-height:1.6;}
+.gate-desc strong{color:#fff;}
+.gate-input{padding:14px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#fff;font-size:1rem;outline:none;
+  transition:border-color .2s;text-align:center;letter-spacing:.08em;width:100%;}
+.gate-input:focus{border-color:#64b5f6;}
+.gate-err{color:#ef9a9a;font-size:.82rem;min-height:1.1em;}
+.gate-footer{font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.6;margin-top:4px;}
+.gate-footer a{color:#64b5f6;text-decoration:underline;}
+
+/* ── SHARED ── */
+.btn-primary{padding:14px 28px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#4c8eff,#9c27b0);
+  color:#fff;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s,opacity .15s;}
+.btn-primary:hover{transform:translateY(-2px);opacity:.9;}
+.center{display:flex;align-items:center;justify-content:center;flex:1;padding:16px 24px;}
+.icon-btn{background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;
+  padding:4px 8px;border-radius:8px;transition:background .15s;}
+.icon-btn:hover{background:rgba(255,255,255,.12);}
+
+/* ── URL SCREEN ── */
+.url-card{background:rgba(20,40,80,.40);
+  border-radius:24px;max-width:1400px;width:100%;
+  height:calc(100vh - 80px);
+  box-shadow:0 24px 72px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);
+  display:flex;overflow:hidden;}
+.url-left{width:36%;padding:48px 44px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;gap:14px;
+  border-right:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.url-right{flex:1;padding:40px 44px;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start;}
+.logo{font-size:3.6rem;}
+.url-card h1{font-size:2.2rem;
+  background:linear-gradient(90deg,#64b5f6,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.url-card .tagline{color:var(--light);font-size:.95rem;}
+.url-row{display:flex;gap:10px;width:100%;}
+.url-input{flex:1;padding:14px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:#fff;font-size:1rem;outline:none;transition:border-color .2s;}
+.url-input:focus{border-color:#64b5f6;}
+.url-input::placeholder{color:rgba(255,255,255,.35);}
+.badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.badge{padding:3px 10px;border-radius:20px;font-size:.62rem;
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.4);}
+.url-error{color:#ef9a9a;font-size:.85rem;margin-top:4px;display:none;
+  padding:8px;background:rgba(229,57,53,.15);border-radius:8px;text-align:left;}
+
+/* ── TIME RANGE PANEL ── */
+.range-panel{display:none;width:100%;margin-top:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:14px 16px;text-align:left;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.range-panel.active{display:block;}
+.range-title{font-size:.8rem;color:rgba(255,255,255,.55);margin-bottom:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.range-options{display:flex;flex-direction:column;gap:7px;}
+.range-opt{display:flex;align-items:center;gap:10px;cursor:pointer;padding:9px 12px;
+  border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  transition:background .15s,border-color .15s;flex-wrap:wrap;}
+.range-opt:hover{background:rgba(255,255,255,.09);}
+.range-opt.selected{background:rgba(100,181,246,.12);border-color:rgba(100,181,246,.4);}
+.range-opt input[type=radio]{accent-color:#64b5f6;width:15px;height:15px;cursor:pointer;flex-shrink:0;}
+.range-opt label{cursor:pointer;font-size:.86rem;color:#fff;flex:1;}
+.range-custom-row{display:none;width:100%;margin-top:6px;padding-left:25px;
+  align-items:center;gap:6px;font-size:.82rem;color:rgba(255,255,255,.6);}
+.range-custom-row.show{display:flex;}
+.range-min{width:58px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:#fff;font-size:.85rem;text-align:center;outline:none;}
+.range-min:focus{border-color:#64b5f6;}
+.range-min::-webkit-inner-spin-button,.range-min::-webkit-outer-spin-button{opacity:.5;}
+
+/* ── SEARCH VIDEOS ── */
+.search-section{margin-bottom:20px;text-align:left;}
+.search-box{display:flex;gap:8px;align-items:center;}
+.search-input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  border-radius:10px;padding:10px 14px;font-size:.88rem;color:#fff;outline:none;
+  transition:border-color .2s;}
+.search-input::placeholder{color:rgba(255,255,255,.35);}
+.search-input:focus{border-color:rgba(255,255,255,.45);}
+.search-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  border-radius:10px;padding:10px 16px;color:#fff;cursor:pointer;font-size:.88rem;
+  white-space:nowrap;transition:background .15s;}
+.search-btn:hover{background:rgba(255,255,255,.2);}
+.search-results{margin-top:12px;}
+.search-empty{font-size:.82rem;color:rgba(255,255,255,.4);padding:10px 0;}
+
+/* ── FEATURED VIDEOS ── */
+.featured-section{text-align:left;}
+.featured-label{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin-bottom:12px;}
+.vid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.vid-card{border-radius:12px;overflow:hidden;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);transition:transform .18s,box-shadow .18s;background:#0d1b3e;}
+.vid-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.45);}
+.vid-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;}
+.vid-info{padding:8px 10px;}
+.vid-title{font-size:.82rem;font-weight:600;color:#fff;line-height:1.3;}
+.vid-sub{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:2px;}
+
+/* ── LEVEL SCREEN ── */
+.level-header{text-align:center;padding:36px 20px 20px;font-size:1.9rem;font-weight:700;}
+.level-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:820px;width:100%;}
+.level-card{border-radius:16px;padding:30px 26px;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;min-height:140px;}
+.level-card:hover{transform:scale(1.03);box-shadow:0 12px 40px rgba(0,0,0,.5);}
+.level-card.bg-green {background:linear-gradient(135deg,#4caf50,#2e7d32);}
+.level-card.bg-orange{background:linear-gradient(135deg,#ff9800,#e65100);}
+.level-card.bg-purple{background:linear-gradient(135deg,#9c27b0,#4a148c);}
+.level-card.bg-red   {background:linear-gradient(135deg,#e53935,#b71c1c);}
+.level-card h3{font-size:1.9rem;font-weight:700;}
+.level-card p{margin-top:7px;opacity:.92;font-size:.93rem;line-height:1.4;}
+.level-card .licon{position:absolute;right:18px;bottom:8px;font-size:4.5rem;opacity:.18;user-select:none;}
+
+/* ── MODE SCREEN ── */
+.mode-header{text-align:center;padding:52px 20px 6px;font-size:2rem;font-weight:700;
+  background:linear-gradient(90deg,#64b5f6,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.mode-subtitle{text-align:center;color:var(--light);font-size:.9rem;margin:0 0 36px;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:600px;width:100%;}
+.mode-card{background:var(--card);border-radius:22px;padding:28px 20px 22px;cursor:pointer;
+  text-align:center;border:1.5px solid rgba(255,255,255,.08);
+  transition:transform .22s ease,border-color .22s;position:relative;overflow:hidden;}
+.mode-card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;
+  pointer-events:none;border-radius:22px;}
+.mode-card.m-typing::after{background:radial-gradient(ellipse at 50% -10%,rgba(76,142,255,.25),transparent 65%);}
+.mode-card.m-sel::after{background:radial-gradient(ellipse at 50% -10%,rgba(156,39,176,.25),transparent 65%);}
+.mode-card:hover{transform:translateY(-6px);}
+.mode-card:hover::after{opacity:1;}
+.mode-card.m-typing:hover{border-color:rgba(76,142,255,.65);}
+.mode-card.m-sel:hover{border-color:rgba(156,39,176,.65);}
+.mode-icon-box{width:62px;height:62px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;margin:0 auto 16px;}
+.mode-card.m-typing .mode-icon-box{background:linear-gradient(145deg,#1a3a82,#3461c4);}
+.mode-card.m-sel .mode-icon-box{background:linear-gradient(145deg,#4a1169,#7b27b0);}
+.mode-icon-box i{font-size:1.9rem;color:#fff;}
+.mode-badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:.65rem;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:11px;}
+.mode-card.m-typing .mode-badge{background:rgba(76,142,255,.16);color:#82b4ff;}
+.mode-card.m-sel .mode-badge{background:rgba(156,39,176,.16);color:#d09cf5;}
+.mode-card h3{font-size:1.1rem;font-weight:700;color:#fff;margin:0 0 8px;}
+.mode-card>p{color:var(--light);font-size:.82rem;line-height:1.55;margin:0 0 14px;}
+/* mini exercise preview */
+.mode-preview{background:#132040;border-radius:10px;padding:10px 12px;margin:0 0 14px;}
+.tp-line{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.tp-dot{height:7px;border-radius:3px;background:rgba(176,196,222,.25);}
+.tp-blank{width:56px;height:7px;border-radius:3px;border:1.5px dashed #4c8eff;position:relative;}
+.tp-cursor{display:inline-block;width:1.5px;height:11px;background:#4c8eff;
+  position:absolute;left:6px;top:-2px;animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.sp-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.sp-row:last-child{margin-bottom:0;}
+.sp-opt{flex:1;border-radius:6px;padding:4px 8px;font-size:.72rem;text-align:left;
+  border:1px solid rgba(255,255,255,.1);color:var(--light);}
+.sp-opt.sp-sel{background:rgba(156,39,176,.25);border-color:rgba(156,39,176,.7);
+  color:#d09cf5;font-weight:600;}
+.sp-opt.sp-wrong{background:rgba(229,57,53,.12);border-color:rgba(229,57,53,.4);color:#ef9a9a;}
+/* card caret */
+.mode-caret{display:inline-flex;align-items:center;gap:5px;
+  color:rgba(255,255,255,.28);font-size:.78rem;transition:color .2s,gap .2s;}
+.mode-card:hover .mode-caret{color:rgba(255,255,255,.65);gap:9px;}
+
+/* ── LOADING SCREEN ── */
+.loading-wrap{text-align:center;}
+.loading-wrap h2{font-size:1.7rem;margin-bottom:6px;}
+.spinner{width:60px;height:60px;border:4px solid rgba(255,255,255,.15);
+  border-top-color:#64b5f6;border-radius:50%;animation:spin 1s linear infinite;margin:28px auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#loading-status{color:var(--light);font-size:.95rem;}
+
+/* ── MANUAL TRANSCRIPT SCREEN ── */
+.manual-card{background:var(--card);border-radius:20px;padding:36px 32px;
+  max-width:680px;width:100%;}
+.manual-card h2{font-size:1.6rem;margin-bottom:6px;}
+.manual-card>p{color:var(--light);margin-bottom:20px;font-size:.92rem;line-height:1.5;}
+.steps{background:rgba(0,0,0,.25);border-radius:12px;padding:18px 20px;
+  margin-bottom:20px;counter-reset:step;}
+.step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;font-size:.9rem;line-height:1.5;}
+.step:last-child{margin-bottom:0;}
+.step-n{background:#4c8eff;color:#fff;border-radius:50%;width:24px;height:24px;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-n.yt{background:#ff0000;}
+.transcript-area{width:100%;min-height:140px;padding:14px;border-radius:12px;
+  border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);
+  color:#fff;font-size:.95rem;resize:vertical;outline:none;line-height:1.5;
+  font-family:'Segoe UI',sans-serif;transition:border-color .2s;}
+.transcript-area:focus{border-color:#64b5f6;}
+.transcript-area::placeholder{color:rgba(255,255,255,.3);}
+.manual-actions{display:flex;gap:12px;margin-top:14px;}
+.manual-actions button{flex:1;}
+.btn-secondary{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+  background:transparent;color:#fff;font-size:.95rem;cursor:pointer;transition:background .15s;}
+.btn-secondary:hover{background:rgba(255,255,255,.1);}
+.manual-error{color:#ef9a9a;font-size:.85rem;margin-top:8px;display:none;
+  padding:8px;background:rgba(229,57,53,.15);border-radius:8px;text-align:center;}
+
+/* ── BRAND HEADER (todas las pantallas menos url) ── */
+.brand-bar{
+  display:flex;align-items:center;padding:14px 24px;
+  background:rgba(0,0,0,.25);border-bottom:1px solid rgba(255,255,255,.07);
+}
+.brand-bar-title{
+  font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:300;
+  color:rgba(255,255,255,.5);letter-spacing:.12em;text-transform:uppercase;
+  cursor:pointer;transition:color .2s;text-decoration:none;
+}
+.brand-bar-title:hover{color:rgba(255,255,255,.85);}
+.brand-bar-title span{color:rgba(255,255,255,.75);font-weight:400;}
+
+/* ── GAME SCREEN ── */
+#screen-game{padding:0;}
+.topbar{display:flex;align-items:center;gap:14px;padding:9px 18px;
+  background:rgba(0,0,0,.35);}
+.sbox{display:flex;align-items:center;gap:8px;font-size:.88rem;}
+.slabel{color:var(--light);}
+.sval{background:var(--card2);padding:4px 12px;border-radius:6px;font-weight:700;
+  font-size:1rem;min-width:44px;text-align:center;}
+.sval.pts{background:#111d33;font-family:'Courier New',monospace;
+  font-size:1.35rem;letter-spacing:2px;color:#ffeb3b;min-width:80px;}
+.sval.cor{color:#66bb6a;}
+.sval.err{color:#ef5350;}
+.bonus-ring{width:42px;height:42px;border-radius:50%;border:3px solid #64b5f6;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;}
+.spacer{flex:1;}
+.timer-track{height:6px;background:rgba(255,255,255,.1);}
+.timer-fill{height:100%;background:#ff4444;transition:width .1s linear;}
+.game-body{display:flex;flex-direction:column;flex:1;min-height:0;}
+.video-col{width:100%;background:var(--bg);display:flex;justify-content:center;padding:12px 0;}
+#yt-wrapper{width:min(640px,88%);aspect-ratio:16/9;position:relative;overflow:hidden;}
+#yt-wrapper iframe,#yt-wrapper>div{position:absolute;top:0;left:0;width:100%!important;height:100%!important;}
+.answer-col{flex:1;min-width:270px;background:var(--card);
+  display:flex;flex-direction:column;gap:10px;padding:18px;
+  justify-content:flex-start;overflow-y:auto;}
+.opt-btn{padding:17px 18px;border-radius:12px;border:none;background:var(--card2);
+  color:#fff;font-size:1.05rem;cursor:pointer;text-align:center;transition:all .15s;width:100%;}
+.opt-btn:hover:not(:disabled){background:#2d4d8a;transform:translateX(3px);}
+.opt-btn.ok {background:#2e7d32!important;}
+.opt-btn.bad{background:#b71c1c!important;}
+.opt-btn:disabled{cursor:default;}
+.type-input{width:100%;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:#fff;font-size:1.15rem;outline:none;transition:border-color .2s;}
+.type-input:focus{border-color:#64b5f6;}
+.btn-confirm{padding:14px;border-radius:12px;border:none;background:#4c8eff;
+  color:#fff;font-size:1rem;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.btn-confirm:hover{opacity:.88;}
+.btn-replay{display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
+  background:transparent;color:#fff;font-size:.88rem;cursor:pointer;transition:background .15s;}
+.btn-replay:hover{background:rgba(255,255,255,.1);}
+.btn-continue{padding:13px;border-radius:12px;border:none;background:#ff9800;
+  color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:6px;
+  transition:opacity .15s;}
+.btn-continue:hover{opacity:.85;}
+.lives-display{font-size:1.1rem;letter-spacing:1px;}
+.btn-report{background:none;border:none;color:rgba(255,255,255,.3);font-size:.72rem;
+  cursor:pointer;padding:3px 6px;border-radius:6px;transition:all .2s;align-self:flex-end;margin-top:4px;}
+.btn-report:hover{color:#ef9a9a;}
+.btn-report.sent{color:#66bb6a;cursor:default;}
+.fb{text-align:center;font-size:1rem;font-weight:600;padding:10px;border-radius:8px;display:none;}
+.fb.ok {background:rgba(76,175,80,.25);color:#a5d6a7;display:block;}
+.fb.bad{background:rgba(229,57,53,.25);color:#ef9a9a;display:block;}
+.sentence-bar{padding:18px 28px;background:rgba(0,0,0,.28);
+  font-family:'Montserrat',sans-serif;font-size:1.18rem;line-height:2.1;
+  min-height:120px;text-align:center;overflow:hidden;display:flex;flex-direction:column;}
+.cap-line{padding:3px 0;}
+.cap-line.prev{color:rgba(255,255,255,.38);font-size:1rem;}
+.cap-line.current{color:#fff;font-size:1.22rem;font-weight:500;}
+.cap-line.next{color:rgba(255,255,255,.22);font-size:.95rem;}
+.blank{color:#64b5f6;font-weight:700;border-bottom:2px solid #64b5f6;padding:0 5px;}
+.filled-ok{color:#66bb6a;font-weight:700;border-bottom:2px solid #66bb6a;padding:0 4px;}
+.filled-wrong{color:#64b5f6;font-weight:700;border-bottom:2px solid #64b5f6;padding:0 4px;}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px;background:rgba(0,0,0,.2);}
+.nav-btn{padding:7px 18px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:transparent;color:#fff;cursor:pointer;font-size:1.1rem;transition:background .15s;}
+.nav-btn:hover{background:rgba(255,255,255,.1);}
+#blank-prog{color:var(--light);font-size:.9rem;}
+
+/* ── SUMMARY SCREEN ── */
+.sum-card{background:var(--card);border-radius:20px;padding:40px;max-width:680px;width:100%;}
+.sum-card h2{font-size:2rem;text-align:center;margin-bottom:6px;}
+.grade-ring{width:120px;height:120px;border-radius:50%;border:6px solid #64b5f6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:18px auto;font-size:2.2rem;font-weight:700;color:#64b5f6;}
+.grade-ring small{font-size:.75rem;color:var(--light);font-weight:400;}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;}
+.scard{background:var(--card2);border-radius:12px;padding:14px;text-align:center;}
+.scard .n{font-size:1.9rem;font-weight:700;}
+.scard .l{font-size:.78rem;color:var(--light);margin-top:4px;}
+.scard.c .n{color:#66bb6a;} .scard.w .n{color:#ef5350;} .scard.b .n{color:#64b5f6;}
+.sum-btns{display:flex;gap:14px;margin-top:22px;}
+.sum-btns button{flex:1;padding:14px;border-radius:12px;border:none;
+  font-size:.95rem;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.sum-btns button:hover{opacity:.85;}
+.btn-again{background:linear-gradient(135deg,#4c8eff,#9c27b0);color:#fff;}
+.btn-home {background:rgba(255,255,255,.1);color:#fff;}
+
+/* ── INLINE BLANK INPUT ── */
+.inline-blank{
+  display:inline-block;vertical-align:baseline;
+  background:rgba(76,142,255,.12);
+  border:none;border-bottom:2.5px solid #4c8eff;
+  color:#fff;font-family:'Montserrat',sans-serif;font-size:inherit;font-weight:500;
+  padding:1px 6px;border-radius:4px 4px 0 0;outline:none;
+  min-width:44px;transition:border-color .15s,background .15s;
+  text-align:center;
+}
+.inline-blank:focus{background:rgba(76,142,255,.22);border-color:#64b5f6;}
+.inline-blank.ok{border-color:#66bb6a;color:#a5d6a7;background:rgba(76,175,80,.15);}
+.inline-blank.bad{border-color:#64b5f6;color:#64b5f6;background:rgba(76,142,255,.1);}
+.inline-blank:disabled{cursor:default;}
+.sentence-blank{display:block;width:100%;box-sizing:border-box;min-width:unset;text-align:left;padding:6px 10px;border-radius:6px;margin:4px 0;font-size:.95rem;}
+
+/* ── LETTER BOX INPUT ── */
+.lbox-wrap{display:inline-flex;gap:3px;vertical-align:middle;cursor:text;position:relative;padding:0 1px;margin:0 5px;}
+.lbox{width:1.1em;height:1.5em;border-bottom:2px solid rgba(255,255,255,.35);
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:.92em;font-family:'Courier New',monospace;color:#fff;min-width:11px;
+      position:relative;
+      transition:border-color .12s,color .12s;}
+.lbox.lbox-on{border-color:#64b5f6;}
+.lbox.lbox-ok{color:#a5d6a7;border-color:#66bb6a;background:rgba(76,175,80,.12);border-radius:2px;}
+.lbox.lbox-bad{color:#ef9a9a;border-color:#e53935;background:rgba(229,57,53,.12);border-radius:2px;}
+.lbox.lbox-locked{border-color:rgba(255,255,255,.18);}
+/* Practice mode: word-as-text entry (no visible boxes) */
+.prac-word-entry{position:relative;display:inline-block;cursor:text;vertical-align:baseline;}
+.prac-word-ghost{opacity:.45;}
+.prac-word-typed{position:absolute;left:0;top:0;color:#fff;white-space:pre;pointer-events:none;}
+.lbox-hidden{position:absolute;left:0;top:0;width:100%;height:100%;
+             opacity:.01;font-size:16px;border:none;background:transparent;
+             outline:none;cursor:text;caret-color:transparent;}
+
+/* ── PRACTICE TRANSCRIPT ── */
+.sentence-bar.practice-bar{padding:0;min-height:200px;max-height:45vh;text-align:left;}
+.practice-transcript{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth;}
+.practice-line{padding:8px 12px;border-radius:8px;font-size:.93rem;line-height:1.9;
+               color:rgba(255,255,255,.45);transition:background .2s,color .2s;}
+.practice-line.pline-done{color:rgba(255,255,255,.55);}
+.practice-line.pline-current{background:rgba(76,142,255,.12);color:#fff;
+                              border:1px solid rgba(76,142,255,.3);border-radius:8px;}
+.practice-line.pline-future{color:rgba(255,255,255,.3);}
+.level-card.bg-teal{background:linear-gradient(135deg,#009688,#00695c);}
+
+/* ── INLINE BLANK (SELECTION) ── */
+.blank-sel{
+  color:#4c8eff;font-weight:700;border-bottom:2px dashed #4c8eff;
+  padding:0 5px;cursor:pointer;
+}
+
+/* ── GAME CONTROLS (below video) ── */
+.game-controls{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:8px 18px;background:rgba(0,0,0,.18);
+  border-top:1px solid rgba(255,255,255,.05);
+  flex-wrap:wrap;
+}
+
+/* ── SELECTION OPTIONS BAR ── */
+.sel-options-bar{
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:12px 18px;background:rgba(0,0,0,.18);
+  border-top:1px solid rgba(255,255,255,.05);
+}
+.sel-opt-btn{
+  padding:11px 20px;border-radius:10px;
+  border:1.5px solid rgba(255,255,255,.18);
+  background:var(--card2);color:#fff;font-size:1rem;
+  cursor:pointer;transition:all .15s;
+  flex:1;min-width:110px;text-align:center;
+}
+.sel-opt-btn:hover:not(:disabled){background:#2d4d8a;border-color:#4c8eff;}
+.sel-opt-btn.ok{background:#2e7d32!important;border-color:#4caf50!important;}
+.sel-opt-btn.bad{background:#b71c1c!important;border-color:#e53935!important;}
+.sel-opt-btn:disabled{opacity:.75;cursor:default;}
+
+/* ── INLINE FEEDBACK ── */
+.inline-fb{
+  text-align:center;font-size:.9rem;font-weight:600;
+  padding:7px 18px;
+}
+.inline-fb.ok{color:#a5d6a7;}
+.inline-fb.bad{color:#ef9a9a;}
+
+/* ── HOME BACKGROUND ── */
+#screen-url{
+  background:var(--bg);
+}
+
+/* ── RESPONSIVE (móvil) ── */
+@media(max-width:900px){
+  .url-card{height:auto;}
+  #screen-url .center{align-items:flex-start;}
+  .url-right{overflow-y:visible;}
+}
+
+@media(max-width:600px){
+
+  /* ── Pantalla principal ── */
+  #screen-url .center{padding:12px 10px;align-items:flex-start;}
+  .url-card{flex-direction:column;border-radius:16px;max-width:100%;height:auto;}
+  .url-left{width:100%;border-right:none;border-bottom:1px solid rgba(255,255,255,.08);padding:32px 20px;}
+  .url-right{padding:24px 20px;overflow-y:visible;}
+  .url-card h1{font-size:1.8rem;}
+  .url-row{flex-direction:column;}
+  .vid-grid{grid-template-columns:1fr 1fr;}
+  .btn-primary{font-size:.95rem;padding:13px 20px;}
+
+  /* ── Pantalla de nivel ── */
+  .level-grid{grid-template-columns:1fr;padding:0 14px;gap:12px;}
+  .level-card{min-height:90px;padding:20px 18px;}
+  .level-card h3{font-size:1.5rem;}
+  .level-card p{font-size:.82rem;}
+  .level-card .licon{font-size:3.2rem;}
+  .level-header{font-size:1.5rem;padding:24px 16px 14px;}
+
+  /* ── Pantalla de modo ── */
+  .mode-grid{grid-template-columns:1fr;padding:0 14px;gap:12px;max-width:100%;}
+  .mode-header{padding:28px 16px 4px;font-size:1.5rem;}
+  .mode-subtitle{margin-bottom:20px;font-size:.82rem;}
+  .mode-card{padding:20px 16px 16px;}
+
+  /* ── Brand bar ── */
+  .brand-bar{padding:10px 14px;}
+  .brand-bar-title{font-size:.72rem;}
+
+  /* ── Pantalla de juego: topbar ── */
+  .topbar{padding:4px 8px;gap:5px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;}
+  .topbar::-webkit-scrollbar{display:none;}
+  /* En móvil: ocultar título, mostrar solo el botón cambiar nivel compacto */
+  .topbar .brand-bar-title{display:none;}
+  .topbar > div[style*="width:1px"]{display:none;}
+  /* Contenedor columna título+botón: mostrar solo el botón, compacto */
+  .topbar > div[style*="flex-direction:column"] > span{display:none;}
+  .topbar > div[style*="flex-direction:column"] > button{
+    font-size:.7rem;padding:3px 8px;border-radius:6px;
+  }
+  .sbox{gap:3px;font-size:.7rem;flex-shrink:0;}
+  .slabel{font-size:.6rem;}
+  .sval{font-size:.78rem;padding:2px 6px;min-width:28px;}
+  .sval.pts{font-size:.85rem;min-width:48px;letter-spacing:1px;}
+  .lives-display{font-size:.85rem;}
+  .icon-btn{font-size:1rem;padding:3px 5px;}
+
+  /* ── Video: game-body no expande, solo ocupa lo del video ── */
+  .game-body{flex-direction:column;flex:none;}
+  .video-col{flex:none;min-height:0;padding:4px 0;}
+  #yt-wrapper{width:96%;}
+  /* Pantalla de juego no usa min-height en móvil para evitar scroll innecesario */
+  #screen-game{min-height:unset;height:100dvh;overflow-y:auto;}
+  .answer-col{
+    flex:none;min-width:unset;
+    max-height:38vh;overflow-y:auto;
+    padding:10px;gap:8px;
+  }
+  .opt-btn{padding:13px 12px;font-size:.95rem;}
+  .type-input{font-size:1rem;padding:11px;}
+  .btn-confirm{padding:11px;}
+  .btn-replay{padding:8px;font-size:.82rem;}
+  /* Controles replay/report más compactos */
+  .game-controls{padding:4px 12px;gap:8px;}
+  .btn-replay{padding:6px 12px;font-size:.8rem;}
+
+  /* ── Barra de transcripción: más compacta ── */
+  .sentence-bar{
+    padding:8px 12px;font-size:.9rem;
+    min-height:auto;line-height:1.7;
+  }
+  .cap-line.current{font-size:.95rem;}
+  .cap-line.prev,.cap-line.next{font-size:.78rem;}
+  /* Inputs inline más compactos */
+  .inline-blank{font-size:.85rem;padding:1px 4px;}
+  /* Opciones de selección más compactas */
+  .sel-options-bar{padding:8px 12px;gap:6px;}
+  .sel-opt-btn{padding:8px 14px;font-size:.9rem;min-width:80px;}
+
+  /* ── Barra de navegación ── */
+  .nav-bar{padding:6px 12px;}
+  .nav-btn{padding:6px 14px;font-size:1rem;}
+  #blank-prog{font-size:.82rem;}
+
+  /* ── Pantalla de transcripción manual ── */
+  .manual-card{padding:22px 14px;border-radius:14px;}
+  .manual-card h2{font-size:1.3rem;}
+  .manual-actions{flex-direction:column;}
+
+  /* ── Pantalla de resultados ── */
+  .sum-card{padding:24px 16px;border-radius:14px;}
+  .sum-card h2{font-size:1.5rem;}
+  .sgrid{grid-template-columns:1fr 1fr;}
+  .sum-btns{flex-direction:column;}
+  .grade-ring{width:100px;height:100px;font-size:1.8rem;}
+}
+</style>
+</head>
+<body>
+
+
+<!-- ══ ACCESS GATE ══ -->
+<div id="access-gate">
+  <div class="gate-box">
+    <div class="gate-lock">🔒</div>
+    <div class="gate-eyebrow">Acceso exclusivo</div>
+    <div class="gate-title">Listening Lab</div>
+    <div class="gate-desc" id="gate-desc"></div>
+    <input id="gate-input" class="gate-input" type="password"
+      placeholder="Contraseña"
+      onkeydown="if(event.key==='Enter')checkGate()"
+      autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <button class="btn-primary" onclick="checkGate()">Entrar al Listening Lab →</button>
+    <div class="gate-err" id="gate-err"></div>
+    <div class="gate-footer" id="gate-footer"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 1: URL ══ -->
+<div id="screen-url" class="screen">
+  <!-- Barra superior izquierda -->
+  <div class="brand-bar">
+    <span class="brand-bar-title" onclick="show('screen-url')">Listening Lab &nbsp;|&nbsp; <span>Shadow the Scene</span></span>
+  </div>
+  <div class="center">
+    <div class="url-card">
+
+      <!-- ── PANEL IZQUIERDO ── -->
+      <div class="url-left">
+        <!-- Logo academia -->
+        <div>
+          <div style="display:flex;align-items:center;gap:9px;line-height:1;justify-content:center;">
+            <div style="display:flex;gap:4px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#fff;display:block;"></span>
+              <span style="width:8px;height:8px;border-radius:50%;background:#fff;display:block;"></span>
+              <span style="width:8px;height:8px;border-radius:50%;background:#fff;display:block;"></span>
+            </div>
+            <span style="font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:300;color:#fff;letter-spacing:.04em;">immersa academy</span>
+          </div>
+          <div style="font-family:'Nunito',sans-serif;font-size:.62rem;color:rgba(255,255,255,.55);letter-spacing:.06em;margin-top:3px;">by teacher Isa</div>
+        </div>
+        <div class="logo">🎧</div>
+        <h1>Listening Lab</h1>
+        <p style="font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.06em;">Shadow the Scene</p>
+        <p class="tagline">Mejora tu inglés con videos reales</p>
+        <div class="url-row">
+          <input id="url-input" class="url-input" type="text"
+            placeholder="Pega aquí el link del video"
+            onpaste="setTimeout(handleUrl,80)"
+            onkeydown="if(event.key==='Enter')handleUrl()" />
+        </div>
+        <div id="url-error" class="url-error"></div>
+
+        <!-- ── Selector de rango ── -->
+        <div id="range-panel" class="range-panel">
+          <div class="range-title">¿Qué parte quieres practicar?</div>
+          <div class="range-options">
+            <div class="range-opt selected" id="ropt-all" onclick="selectRangeOpt('all')">
+              <input type="radio" name="vidrange" value="all" checked>
+              <label>Todo el video 🎬</label>
+            </div>
+            <div class="range-opt" id="ropt-first5" onclick="selectRangeOpt('first5')">
+              <input type="radio" name="vidrange" value="first5">
+              <label>Solo los primeros 5 minutos ⚡</label>
+            </div>
+            <div class="range-opt" id="ropt-custom" onclick="selectRangeOpt('custom')">
+              <input type="radio" name="vidrange" value="custom">
+              <label>Elegir mi propio segmento ✂️</label>
+              <div class="range-custom-row" id="range-custom-row">
+                de <input class="range-min" id="range-from" type="text" placeholder="0:00" value=""
+                  style="width:68px;" onclick="event.stopPropagation()" oninput="event.stopPropagation()">
+                a <input class="range-min" id="range-to" type="text" placeholder="10:00" value=""
+                  style="width:68px;" onclick="event.stopPropagation()" oninput="event.stopPropagation()">
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%;margin-top:12px;font-size:.9rem;padding:12px 20px;" onclick="confirmRange()">Continuar →</button>
+        </div>
+
+        <div class="badges">
+          <span class="badge">▶ YouTube</span>
+          <span class="badge">▶ Vimeo</span>
+        </div>
+      </div>
+
+      <!-- ── PANEL DERECHO ── -->
+      <div class="url-right">
+        <!-- Search videos -->
+        <div class="search-section">
+          <div class="featured-label">🔍 Buscar videos</div>
+          <div class="search-box">
+            <input class="search-input" id="search-input" type="text"
+              placeholder="Buscar por título…"
+              onkeydown="if(event.key==='Enter')searchVideos()">
+            <button class="search-btn" onclick="searchVideos()">Buscar</button>
+          </div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+
+        <!-- Featured videos -->
+        <div class="featured-section">
+          <div class="featured-label">🎬 Videos listos para practicar</div>
+          <div class="vid-grid" id="featured-grid">
+            <!-- Cards generated by initFeaturedVideos() -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2: LEVEL ══ -->
+<div id="screen-level" class="screen">
+  <div class="brand-bar">
+    <button onclick="show('screen-url')" style="background:none;border:none;color:rgba(255,255,255,.45);font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;padding:0;margin-right:14px;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.45)'">← Volver</button>
+    <span class="brand-bar-title" onclick="show('screen-url')">Listening Lab &nbsp;|&nbsp; <span>Shadow the Scene</span></span>
+  </div>
+  <div class="center" style="flex-direction:column;gap:28px;">
+    <div style="text-align:center;">
+      <div class="level-header" style="padding:0;">Selecciona un Nivel</div>
+    </div>
+    <div class="level-grid">
+      <div class="level-card bg-teal" onclick="pickPractice()">
+        <h3>💪 Práctica</h3><p>Ve la transcripción completa y completa cada oración mientras el video avanza</p>
+        <div class="licon">💪🏻</div>
+      </div>
+      <div class="level-card bg-green"  onclick="pickLevel('beginner',0,1,30,3,true,70)">
+        <h3>Principiante</h3><p id="ld-b">70% de cada oración visible · 30 seg · 3 vidas</p>
+        <div class="licon">😊</div>
+      </div>
+      <div class="level-card bg-orange" onclick="pickLevel('intermediate',0,1,25,3,true,50)">
+        <h3>Intermedio</h3><p id="ld-i">50% de cada oración visible · 25 seg · 3 vidas</p>
+        <div class="licon">😐</div>
+      </div>
+      <div class="level-card bg-purple" onclick="pickLevel('advanced',0,1,20,2,true,0)">
+        <h3>Avanzado</h3><p id="ld-a">Todas las palabras en blanco · 20 seg · 2 vidas</p>
+        <div class="licon">😤</div>
+      </div>
+      <div class="level-card bg-red" onclick="pickLevel('expert',0,1,20,3,true,0)">
+        <h3>Experto</h3><p>Solo las primeras palabras visibles · 20 seg · 3 vidas</p>
+        <div class="licon">😵</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 3: MODE ══ -->
+<div id="screen-mode" class="screen">
+  <div class="brand-bar"><span class="brand-bar-title" onclick="show('screen-url')">Listening Lab &nbsp;|&nbsp; <span>Shadow the Scene</span></span></div>
+  <div class="center" style="flex-direction:column;gap:32px;">
+    <div style="text-align:center;">
+      <button onclick="show('screen-level')" style="background:none;border:none;color:rgba(255,255,255,.45);font-size:.85rem;cursor:pointer;margin-bottom:18px;display:inline-flex;align-items:center;gap:5px;transition:color .2s;font-family:inherit;" onmouseover="this.style.color='rgba(255,255,255,.85)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">← Volver al nivel</button>
+      <div class="mode-header" style="padding:0 0 4px;">¿Cómo quieres practicar?</div>
+      <p class="mode-subtitle" style="margin:0;">Elige el tipo de ejercicio para este video</p>
+    </div>
+    <div class="mode-grid">
+
+      <div class="mode-card m-typing" onclick="pickMode('typing')">
+        <div class="mode-icon-box"><i class="ti ti-keyboard" aria-hidden="true"></i></div>
+        <span class="mode-badge">Escritura libre</span>
+        <h3>Escribe la palabra</h3>
+        <p>Escucha la oración y escribe las palabras que faltan sin ayuda</p>
+        <div class="mode-caret">Seleccionar <span>→</span></div>
+      </div>
+
+      <div class="mode-card m-sel" onclick="pickMode('selection')">
+        <div class="mode-icon-box"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+        <span class="mode-badge">Múltiple opción</span>
+        <h3>Escoge la respuesta</h3>
+        <p>Elige la palabra correcta entre las opciones que aparecen en pantalla</p>
+        <div class="mode-caret">Seleccionar <span>→</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 4: LOADING ══ -->
+<div id="screen-loading" class="screen">
+  <div class="center">
+    <div class="loading-wrap">
+      <div style="font-size:3rem">🎯</div>
+      <h2 style="margin-top:16px">Preparando tu actividad…</h2>
+      <div class="spinner"></div>
+      <p id="loading-status">Buscando subtítulos del video…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 5: MANUAL TRANSCRIPT ══ -->
+<div id="screen-manual" class="screen">
+  <div class="brand-bar">
+    <span class="brand-bar-title" onclick="show('screen-url')">Listening Lab &nbsp;|&nbsp; <span>Shadow the Scene</span></span>
+  </div>
+  <div class="center">
+    <div class="manual-card">
+      <h2 style="font-size:1.3rem;margin-bottom:6px;">📋 Pega la transcripción del video</h2>
+      <p style="margin-bottom:16px;">YouTube bloquea la descarga automática de subtítulos. Cópialos en 3 pasos:</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-n yt">YT</div>
+          <div>Abre el video en YouTube en otra pestaña.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">1</div>
+          <div>Debajo del video → <strong>tres puntos (···)</strong> → <strong>"Mostrar transcripción"</strong>.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div>En el panel, <strong>Ctrl+A</strong> para seleccionar todo y <strong>Ctrl+C</strong> para copiar.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <div>Pégalo aquí abajo y haz clic en <strong>Crear ejercicio</strong>.</div>
+        </div>
+      </div>
+
+      <textarea id="transcript-area" class="transcript-area"
+        placeholder="Pega la transcripción aquí…&#10;&#10;Ejemplo:&#10;0:00&#10;Hello everyone&#10;0:04&#10;and welcome to…"></textarea>
+
+      <div id="manual-error" class="manual-error"></div>
+
+      <div class="manual-actions">
+        <button class="btn-secondary" onclick="goHome()">← Atrás</button>
+        <button class="btn-primary" onclick="submitManual()">Crear ejercicio →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 6: GAME ══ -->
+<div id="screen-game" class="screen">
+  <div class="topbar">
+    <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+      <span class="brand-bar-title" style="font-size:.72rem;cursor:pointer;" onclick="show('screen-url')">Listening Lab &nbsp;|&nbsp; <span>Shadow the Scene</span></span>
+      <button onclick="goToLevel()" style="background:#4c8eff;border:none;border-radius:8px;color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;padding:4px 10px;font-family:inherit;transition:background .15s;text-align:left;" onmouseover="this.style.background='#64b5f6'" onmouseout="this.style.background='#4c8eff'">← Cambiar nivel</button>
+    </div>
+    <div style="width:1px;height:36px;background:rgba(255,255,255,.15);flex-shrink:0;"></div>
+    <button class="icon-btn" onclick="togglePause()" id="pause-btn" title="Pausar">⏸</button>
+    <div class="sbox"><span class="slabel">Puntos</span><span class="sval pts" id="g-pts">00000</span></div>
+    <div class="sbox"><span class="slabel">Huecos</span><span class="sval" id="g-blanks">0/0</span></div>
+    <div class="sbox"><span class="slabel">Aciertos</span><span class="sval cor" id="g-cor">0</span></div>
+    <div class="sbox"><span class="slabel">Fallos</span><span class="sval err" id="g-err">0</span></div>
+    <div class="spacer"></div>
+    <div class="sbox"><span class="lives-display" id="g-lives">❤️❤️❤️</span></div>
+    <button class="icon-btn" onclick="showHelp()" title="Ayuda">?</button>
+  </div>
+  <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+  <div class="game-body">
+    <div class="video-col"><div id="yt-player"></div></div>
+  </div>
+  <!-- Controls below video -->
+  <div class="game-controls" id="game-controls">
+    <button class="btn-replay" onclick="replaySeg()">🔁 Repetir audio</button>
+    <button class="btn-report" id="report-btn" onclick="reportError()">🚩 Reportar error</button>
+  </div>
+  <!-- Persistent input anchor: keeps mobile keyboard open in practice mode -->
+  <input id="prac-master-input" type="text" inputmode="text"
+    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+    aria-hidden="true" tabindex="-1"
+    style="position:fixed;width:2px;height:2px;opacity:.01;bottom:30%;left:50%;
+           border:0;padding:0;caret-color:transparent;background:transparent;
+           color:transparent;outline:none;z-index:-1;">
+  <!-- Transcript with inline blanks -->
+  <div class="sentence-bar" id="sentence-bar">…</div>
+  <!-- Options bar (selection mode only) -->
+  <div class="sel-options-bar" id="sel-options-bar" style="display:none"></div>
+  <!-- Inline feedback -->
+  <div class="inline-fb" id="inline-fb" style="display:none"></div>
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="prevBlank()">⟵</button>
+    <span id="blank-prog">1 / 1</span>
+    <button class="nav-btn" onclick="nextBlank()">⟶</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN 7: SUMMARY ══ -->
+<div id="screen-summary" class="screen">
+  <div class="center">
+    <div class="sum-card">
+      <h2>🏆 Resultados Finales</h2>
+      <div class="grade-ring" id="grade-ring">
+        <span id="s-pct">0%</span><small>Precisión</small>
+      </div>
+      <div class="sgrid">
+        <div class="scard b"><div class="n" id="s-tot">0</div><div class="l">Huecos Totales</div></div>
+        <div class="scard c"><div class="n" id="s-cor">0</div><div class="l">Aciertos</div></div>
+        <div class="scard w"><div class="n" id="s-err">0</div><div class="l">Fallos</div></div>
+        <div class="scard b"><div class="n" id="s-pts">0</div><div class="l">Puntos</div></div>
+        <div class="scard b"><div class="n" id="s-comp">0%</div><div class="l">Completado</div></div>
+        <div class="scard b"><div class="n" id="s-ls">0/10</div><div class="l">Puntuación Listening</div></div>
+      </div>
+      <div class="sum-btns">
+        <button class="btn-again" onclick="restart()">🔄 Intentar de nuevo</button>
+        <button class="btn-home" onclick="goHome()">🏠 Nuevo Video</button>
+      </div>
+      <!-- Transcripción revisada -->
+      <div id="transcript-review" style="margin-top:28px;text-align:left;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;cursor:pointer;user-select:none;"
+             onclick="toggleTranscript()">
+          <span style="font-size:1rem;font-weight:700;color:#b0c4de;">📄 Ver transcripción</span>
+          <span id="transcript-arrow" style="color:#b0c4de;font-size:.85rem;transition:transform .2s;">▼</span>
+        </div>
+        <div id="transcript-body" style="display:none;">
+          <div style="display:flex;gap:18px;margin-bottom:12px;font-size:.78rem;color:#b0c4de;">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4caf50;margin-right:4px;"></span>Correcto</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#e53935;margin-right:4px;"></span>Incorrecto</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:4px;"></span>No contestado</span>
+          </div>
+          <div id="transcript-lines" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ── Access gate ───────────────────────────────────────────────────────────────
+(function(){
+  const prog=new URLSearchParams(location.search).get('p')||'';
+  const isInmersion=prog==='inmersion';
+
+  const configs={
+    default:{
+      desc:'Desbloqueas el Listening Lab al llegar al <strong>nivel 2 (Observer Alpha)</strong>. Escribe la contraseña para entrar.',
+      footer:'¿Ya eres Observer Alpha o estás en un nivel más arriba y no tienes la contraseña?<br><a href="https://wa.me/573023629834?text=Hola%20Santi%2C%20soy%20Observer%20Alpha%20y%20necesito%20la%20contrase%C3%B1a%20del%20Listening%20Lab" target="_blank">Escríbele a Santi</a>'
+    },
+    inmersion:{
+      desc:'Desbloqueas el Listening Lab cuando hayas llegado al <strong>plan de inmersión #7: "Consolida tu plan de acción"</strong>. Escribe la contraseña para entrar.',
+      footer:'¿Ya completaste el plan #7 y no tienes la contraseña?<br><a href="https://wa.me/573023629834?text=Hola%20Santi%2C%20complet%C3%A9%20el%20plan%20de%20inmersi%C3%B3n%20%237%20y%20necesito%20la%20contrase%C3%B1a%20del%20Listening%20Lab" target="_blank">Escríbele a Santi</a>'
+    }
+  };
+  const cfg=isInmersion?configs.inmersion:configs.default;
+  document.getElementById('gate-desc').innerHTML=cfg.desc;
+  document.getElementById('gate-footer').innerHTML=cfg.footer;
+
+  const KEY='ll_access';
+  if(sessionStorage.getItem(KEY)==='1'){
+    document.getElementById('access-gate').classList.add('hidden');
+    document.getElementById('screen-url').classList.add('active');
+  }else{
+    setTimeout(()=>document.getElementById('gate-input')?.focus(),200);
+  }
+})();
+
+function checkGate(){
+  const val=document.getElementById('gate-input').value.trim().toLowerCase();
+  const err=document.getElementById('gate-err');
+  if(val==='teacherisalab'){
+    sessionStorage.setItem('ll_access','1');
+    document.getElementById('access-gate').classList.add('hidden');
+    document.getElementById('screen-url').classList.add('active');
+  }else{
+    err.textContent='Contraseña incorrecta. Inténtalo de nuevo.';
+    document.getElementById('gate-input').value='';
+    document.getElementById('gate-input').focus();
+    setTimeout(()=>{err.textContent='';},2500);
+  }
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+const S={
+  url:'',vid:'',platform:'',hash:null,
+  level:'',pct:10,phraseLen:1,mode:'selection',blankAll:false,showPct:0,practiceMode:false,
+  startSec:0,endSec:0,
+  captions:[],blanks:[],
+  idx:0,score:0,cor:0,err:0,
+  bonus:1,streak:0,
+  timeLeft:30,maxTime:30,initMaxTime:30,
+  timerTick:null,answered:false,
+  player:null,paused:false,seg:null,
+  vimeoIframe:null,vimeoPlayer:null,vimeoTime:0,vimeoReady:false,
+  timerStarted:false,
+  sentenceTimer:null,sentenceWatcher:null,blankResults:[],
+  lives:3,initLives:3,
+};
+
+// Screens that get their own browser history entry (back button navigable)
+const HISTORY_SCREENS=new Set(['screen-url','screen-level','screen-mode','screen-game','screen-summary']);
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(HISTORY_SCREENS.has(id)){
+    const cur=history.state?.screen;
+    if(cur!==id) history.pushState({screen:id},'');
+  }
+}
+
+// Handle browser back/forward buttons
+window.addEventListener('popstate',e=>{
+  const screen=e.state?.screen||'screen-url';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screen).classList.add('active');
+});
+
+// Set initial history state on load
+history.replaceState({screen:'screen-url'},'');
+
+document.getElementById('url-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') handleUrl();
+});
+
+function handleUrl(){
+  const raw=document.getElementById('url-input').value.trim();
+  const errEl=document.getElementById('url-error');
+  errEl.style.display='none';
+  if(!raw){setUrlErr('Por favor ingresa una URL.');return;}
+  const {platform,vid,hash}=detect(raw);
+  if(!platform){setUrlErr('URL no reconocida. Usa youtube.com, youtu.be o vimeo.com.');return;}
+  S.url=raw;S.vid=vid;S.hash=hash||null;S.platform=platform;
+  // Show time range picker instead of going directly to level screen
+  const panel=document.getElementById('range-panel');
+  panel.classList.add('active');
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  // Reset range UI to default
+  selectRangeOpt('all');
+}
+
+function selectRangeOpt(type){
+  ['all','first5','custom'].forEach(t=>{
+    const el=document.getElementById('ropt-'+t);
+    if(!el)return;
+    el.classList.toggle('selected',t===type);
+    el.querySelector('input[type=radio]').checked=(t===type);
+  });
+  const customRow=document.getElementById('range-custom-row');
+  if(customRow) customRow.classList.toggle('show',type==='custom');
+  S._rangeType=type;
+}
+
+function parseTimeInput(val){
+  // Accepts: "2:31", "2:31:00", "150" (seconds), "2.5" (minutes), "2m31s"
+  if(!val||!val.trim()) return null;
+  val=val.trim().replace(/\s/g,'');
+  // mm:ss or h:mm:ss
+  if(/^\d+:\d{1,2}(:\d{1,2})?$/.test(val)){
+    const parts=val.split(':').map(Number);
+    if(parts.length===2) return parts[0]*60+parts[1];
+    if(parts.length===3) return parts[0]*3600+parts[1]*60+parts[2];
+  }
+  // plain number → seconds
+  const n=parseFloat(val);
+  return isNaN(n)?null:Math.round(n*60); // treat plain number as minutes
+}
+
+function confirmRange(){
+  const type=S._rangeType||'all';
+  if(type==='all'){
+    S.startSec=0; S.endSec=0;
+  }else if(type==='first5'){
+    S.startSec=0; S.endSec=300;
+  }else{
+    const fromRaw=document.getElementById('range-from').value;
+    const toRaw=document.getElementById('range-to').value;
+    const from=parseTimeInput(fromRaw)??0;
+    const to=parseTimeInput(toRaw);
+    if(to===null||to<=from){
+      alert('Ingresa un tiempo válido (ej: 2:31). El tiempo final debe ser mayor que el inicial.');
+      return;
+    }
+    S.startSec=from; S.endSec=to;
+  }
+  document.getElementById('range-panel').classList.remove('active');
+  show('screen-level');
+}
+function setUrlErr(m){const e=document.getElementById('url-error');e.textContent=m;e.style.display='block';}
+function pickFeaturedVideo(url){
+  document.getElementById('url-input').value=url;
+  // Scroll left panel into view on mobile so user sees the range picker
+  document.querySelector('.url-left').scrollIntoView({behavior:'smooth',block:'start'});
+  handleUrl();
+}
+
+const FEATURED_VIDEOS=[
+  {url:'https://vimeo.com/1204982391/9260f22dd5?share=copy',title:'Friends · Episodio 1',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204983806/35dfa8ee27?share=copy',title:'Friends · Episodio 2',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204984566/8e2d120719?share=copy',title:'Friends · Episodio 3',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204681950/ce0d592c37?share=copy',title:'Friends · Episodio 4',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204985954/be0b753553?share=copy',title:'Friends · Episodio 5',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204986435/fd942e5442?share=copy',title:'Friends · Episodio 6',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1222179310/0ca684b260?share=copy',title:'Video 7',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1222227608/7547d9eddb?share=copy',title:'Video 8',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1226135645/0ee3d83967?share=copy',title:'Video 9',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1245331096/7576e51f51?share=copy',title:'Video 10',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204987705/6397e36d36?share=copy',title:'Video 11',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204988978/985dc234fc?share=copy',title:'Video 12',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204991437/5c1ac3c91e?share=copy',title:'Video 13',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1211119553/3b3063ebee?share=copy',title:'Video 14',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1212212379/a81e49b64f?share=copy',title:'Video 15',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204992938/d3163b3a3d?share=copy',title:'Video 16',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204993358/5810b8b1be?share=copy',title:'Video 17',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1204993807/914b79edd5?share=copy',title:'Video 18',sub:'🇺🇸 English · Intermediate'},
+  {url:'https://vimeo.com/1211104199/90cb0d7f8f?share=copy',title:'Video 19',sub:'🇺🇸 English · Intermediate'},
+];
+
+function initFeaturedVideos(){
+  const grid=document.getElementById('featured-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  FEATURED_VIDEOS.forEach(v=>{
+    const card=document.createElement('div');
+    card.className='vid-card';
+    card.onclick=()=>pickFeaturedVideo(v.url);
+    card.innerHTML=`<div class="vid-thumb" style="display:flex;align-items:center;justify-content:center;background:#0d1b3e;"><svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,.12)"/><path d="M10 8l6 4-6 4V8z" fill="white"/></svg></div><div class="vid-info"><div class="vid-title">${v.title}</div></div>`;
+    grid.appendChild(card);
+    const ourl='https://vimeo.com/api/oembed.json?url='+encodeURIComponent(v.url);
+    fetch(ourl).then(r=>r.json()).then(d=>{
+      if(d.thumbnail_url){
+        const src=d.thumbnail_url.replace(/(_\d+x\d+)(\?|$)/,'_640x360$2');
+        card.querySelector('.vid-thumb').innerHTML=`<img src="${src}" alt="${d.title||v.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+      }
+      if(d.title){
+        card.querySelector('.vid-title').textContent=d.title;
+        v.title=d.title; // ← save real title back to array so search works
+      }
+    }).catch(()=>{});
+  });
+}
+
+document.addEventListener('DOMContentLoaded',initFeaturedVideos);
+
+function searchVideos(){
+  const q=document.getElementById('search-input').value.trim().toLowerCase();
+  const container=document.getElementById('search-results');
+  container.innerHTML='';
+  if(!q)return;
+  const matches=FEATURED_VIDEOS.filter(v=>
+    v.title.toLowerCase().includes(q)||(v.sub||'').toLowerCase().includes(q)
+  );
+  if(matches.length===0){
+    container.innerHTML=`<div class="search-empty">No encontramos videos con ese término en nuestra biblioteca.<br>¿Tienes el link del video? Pégalo arriba y empieza a practicar.</div>`;
+    return;
+  }
+  const grid=document.createElement('div');
+  grid.className='vid-grid';
+  matches.forEach(v=>{
+    const card=document.createElement('div');
+    card.className='vid-card';
+    card.onclick=()=>pickFeaturedVideo(v.url);
+    card.innerHTML=`<div class="vid-thumb" style="display:flex;align-items:center;justify-content:center;background:#0d1b3e;"><svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,.12)"/><path d="M10 8l6 4-6 4V8z" fill="white"/></svg></div><div class="vid-info"><div class="vid-title">${v.title}</div></div>`;
+    grid.appendChild(card);
+    const ourl='https://vimeo.com/api/oembed.json?url='+encodeURIComponent(v.url);
+    fetch(ourl).then(r=>r.json()).then(d=>{
+      if(d.thumbnail_url){
+        const src=d.thumbnail_url.replace(/(_\d+x\d+)(\?|$)/,'_640x360$2');
+        card.querySelector('.vid-thumb').innerHTML=`<img src="${src}" alt="${d.title||v.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+      }
+      if(d.title) card.querySelector('.vid-title').textContent=d.title;
+    }).catch(()=>{});
+  });
+  container.appendChild(grid);
+}
+
+function detect(url){
+  let m;
+  m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if(m) return{platform:'youtube',vid:m[1]};
+  m=url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-f0-9]+))?/);
+  if(m) return{platform:'vimeo',vid:m[1],hash:m[2]||null};
+  return{platform:null,vid:null};
+}
+
+function pickLevel(lvl,pct,phraseLen,maxTime,lives,blankAll,showPct){
+  S.level=lvl;S.pct=pct;S.phraseLen=phraseLen||1;
+  S.initMaxTime=S.maxTime=maxTime||30;
+  S.initLives=lives||3;
+  S.blankAll=!!blankAll;
+  S.showPct=showPct||0;
+  S.practiceMode=false;
+  show('screen-mode');
+}
+
+function pickPractice(){
+  S.level='practice';S.pct=0;S.phraseLen=1;
+  S.initMaxTime=S.maxTime=60;
+  S.initLives=99;
+  S.blankAll=true;
+  S.showPct=0;
+  S.practiceMode=true;
+  S.mode='typing';
+  show('screen-loading');
+  loadAndPrepare();
+}
+
+function updateLevelDescs(total){
+  const set=(id,n,p)=>document.getElementById(id).textContent=
+    `Rellenar ${n} palabras al azar de ${total} (${p}%)`;
+  set('ld-b',Math.round(total*.10),10);
+  set('ld-i',Math.round(total*.25),25);
+  // Advanced uses sentence dictation — keep fixed description
+}
+
+function pickMode(mode){
+  S.mode=mode;
+  show('screen-loading');
+  loadAndPrepare();
+}
+
+function setStatus(t){document.getElementById('loading-status').textContent=t;}
+
+async function loadAndPrepare(){
+  try{
+    setStatus('Detectando plataforma y buscando subtítulos…');
+    let caps;
+    if(S.platform==='youtube') caps=await getYTCaptions(S.vid);
+    else if(S.platform==='vimeo') caps=await getVimeoCaptions(S.vid,S.hash);
+    if(!caps||caps.length===0){show('screen-manual');return;}
+    finishLoad(caps);
+  }catch(e){
+    console.error(e);
+    show('screen-manual');
+  }
+}
+
+function finishLoad(allCaps){
+  // Apply time range filter
+  let caps=allCaps;
+  if(S.endSec>0){
+    caps=allCaps.filter(c=>c.start<S.endSec && (c.start+(c.dur||3))>S.startSec);
+  }else if(S.startSec>0){
+    caps=allCaps.filter(c=>(c.start+(c.dur||3))>S.startSec);
+  }
+  if(caps.length===0){show('screen-manual');return;}
+  S.captions=caps;
+  const totalWords=caps.reduce((a,c)=>a+c.text.split(/\s+/).length,0);
+  updateLevelDescs(totalWords);
+  S.blanks=makeBlanks(caps,S.pct,S.phraseLen);
+  if(S.blanks.length===0){show('screen-manual');return;}
+  S.idx=0;S.score=0;S.cor=0;S.err=0;S.bonus=1;S.streak=0;S.lives=S.initLives;S.maxTime=S.initMaxTime;S.timeLeft=S.maxTime;S.answered=false;S.paused=false;S.vimeoTime=0;S.vimeoReady=false;S.timerStarted=false;updateLives();
+  S.blankResults=new Array(S.blanks.length).fill(null);
+  show('screen-game');
+  initPlayer();
+}
+
+async function proxyFetch(url){
+  const proxies=[
+    async u=>{const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);const j=await r.json();return j.contents;},
+    async u=>{const r=await fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`);return r.text();},
+    async u=>{const r=await fetch(`https://thingproxy.freeboard.io/fetch/${encodeURIComponent(u)}`);return r.text();},
+  ];
+  for(const p of proxies){
+    try{
+      const text=await Promise.race([p(url),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);
+      if(text&&text.length>100) return text;
+    }catch(e){console.warn('proxy fail:',e.message);}
+  }
+  throw new Error('Todos los proxies fallaron');
+}
+
+async function getYTCaptions(vid){
+  // 0. Local server (transcript_server.py) — most reliable
+  try{
+    setStatus('Buscando subtítulos de YouTube… (puede tardar hasta 30s)');
+    const r=await fetch(`/transcript?v=${vid}`,{signal:AbortSignal.timeout(28000)});
+    if(r.ok){
+      const j=await r.json();
+      if(j.captions&&j.captions.length>3) return j.captions;
+      if(j.error==='subtitles_disabled'||j.error==='video_unavailable') return null;
+    }
+  }catch(e){console.info('Local server not available, trying browser fallbacks…');}
+
+  // 1. Direct API
+  for(const lang of['en','en-US','en-GB']){
+    try{
+      setStatus(`Buscando subtítulos (${lang})…`);
+      const url=`https://www.youtube.com/api/timedtext?v=${vid}&lang=${lang}&fmt=json3`;
+      const r=await fetch(url,{signal:AbortSignal.timeout(5000)});
+      if(r.ok){const j=await r.json();const c=parseJson3(j);if(c&&c.length>3)return c;}
+    }catch(e){}
+  }
+
+  // 2. Auto-generated
+  for(const params of[`lang=en&kind=asr`,`lang=en-US&kind=asr`,`lang=en&tlang=en`]){
+    try{
+      const url=`https://www.youtube.com/api/timedtext?v=${vid}&${params}&fmt=json3`;
+      const r=await fetch(url,{signal:AbortSignal.timeout(5000)});
+      if(r.ok){const j=await r.json();const c=parseJson3(j);if(c&&c.length>3)return c;}
+    }catch(e){}
+  }
+
+  // 3. Page proxy
+  try{
+    setStatus('Intentando acceso indirecto…');
+    const html=await proxyFetch(`https://www.youtube.com/watch?v=${vid}`);
+    const tracks=extractTracks(html);
+    if(tracks&&tracks.length>0){
+      const enT=tracks.find(t=>t.languageCode?.startsWith('en'))||tracks.find(t=>t.vssId?.includes('en'))||tracks[0];
+      let captionUrl=enT.baseUrl||'';
+      if(captionUrl.startsWith('//')) captionUrl='https:'+captionUrl;
+      if(captionUrl&&!captionUrl.startsWith('http')) captionUrl='https://www.youtube.com'+captionUrl;
+      if(captionUrl){
+        setStatus('Descargando subtítulos…');
+        const xmlText=await proxyFetch(captionUrl);
+        const caps=parseCaptionXml(xmlText);
+        if(caps&&caps.length>3) return caps;
+      }
+    }
+  }catch(e){console.warn('proxy page fail:',e.message);}
+
+  return null;
+}
+
+function extractTracks(html){
+  const key='"captionTracks":';
+  const si=html.indexOf(key);
+  if(si===-1) return null;
+  let i=si+key.length;
+  while(i<html.length&&html[i]!=='[') i++;
+  if(i>=html.length) return null;
+  let depth=0,j=i;
+  while(j<html.length){
+    const c=html[j];
+    if(c==='['||c==='{') depth++;
+    else if(c===']'||c==='}'){depth--;if(depth===0)break;}
+    j++;
+  }
+  try{
+    const raw=html.substring(i,j+1).replace(/\\u([\dA-F]{4})/gi,(_,p)=>String.fromCharCode(parseInt(p,16)));
+    return JSON.parse(raw);
+  }catch(e){return null;}
+}
+
+function parseJson3(j){
+  if(!j||!j.events) return null;
+  const caps=[];
+  for(const ev of j.events){
+    if(!ev.segs) continue;
+    const text=ev.segs.map(s=>s.utf8||'').join('').replace(/\n/g,' ').trim();
+    if(text&&text!=='\n')
+      caps.push({start:(ev.tStartMs||0)/1000,end:((ev.tStartMs||0)+(ev.dDurationMs||2000))/1000,dur:(ev.dDurationMs||2000)/1000,text:htmlDecode(text)});
+  }
+  return caps.length>0?caps:null;
+}
+
+function parseCaptionXml(xml){
+  const doc=new DOMParser().parseFromString(xml,'text/xml');
+  const els=doc.querySelectorAll('text');
+  const caps=[];
+  els.forEach(el=>{
+    const start=parseFloat(el.getAttribute('start')||'0');
+    const dur=parseFloat(el.getAttribute('dur')||'2');
+    const text=htmlDecode((el.textContent||'').replace(/\n/g,' ').trim());
+    if(text) caps.push({start,end:start+dur,dur,text});
+  });
+  return caps.length>0?caps:null;
+}
+
+async function getVimeoCaptions(vid,hash){
+  const hashParam=hash?`?h=${hash}`:'';
+  // Intento 0: servidor local (evita CORS)
+  try{
+    setStatus('Buscando subtítulos en Vimeo…');
+    const hq=hash?`&h=${hash}`:'';
+    const r=await fetch(`/vimeo-captions?v=${vid}${hq}`,{signal:AbortSignal.timeout(6000)});
+    if(r.ok){
+      const j=await r.json();
+      if(j.captions&&j.captions.length>2) return j.captions;
+    }
+  }catch(e){console.info('Vimeo server not available, trying direct…');}
+
+  const hashParamQ=hash?`?h=${hash}`:'';
+  // Intento 1: API de configuración del player (más fiable)
+  try{
+    const r=await fetch(`https://player.vimeo.com/video/${vid}/config${hashParamQ}`,{signal:AbortSignal.timeout(6000)});
+    if(r.ok){
+      const cfg=await r.json();
+      const tracks=cfg?.request?.text_tracks||[];
+      if(tracks.length>0){
+        const enT=tracks.find(t=>t.lang==='en'||t.lang?.startsWith('en'))||tracks[0];
+        let url=enT.url||enT.url_vtt||'';
+        if(url.startsWith('/')) url='https://player.vimeo.com'+url;
+        if(url){
+          const vtt=await fetch(url).then(r2=>r2.text());
+          const caps=parseVtt(vtt);
+          if(caps&&caps.length>2) return caps;
+        }
+      }
+    }
+  }catch(e){console.warn('vimeo config fail:',e.message);}
+
+  // Intento 2: Proxy de la página de Vimeo
+  try{
+    const html=await proxyFetch(`https://vimeo.com/${vid}`);
+    // Buscar text_tracks en el JSON incrustado
+    const m1=html.match(/"text_tracks"\s*:\s*(\[.+?\])/s);
+    if(m1){
+      const tracks=JSON.parse(m1[1]);
+      if(tracks.length>0){
+        const enT=tracks.find(t=>t.lang==='en'||t.language==='en')||tracks[0];
+        const url=enT.url||enT.src||'';
+        if(url){
+          const vtt=await proxyFetch(url.startsWith('http')?url:'https:'+url);
+          const caps=parseVtt(vtt);
+          if(caps&&caps.length>2) return caps;
+        }
+      }
+    }
+    // Fallback: formato antiguo
+    const m2=html.match(/window\.vimeo\.clip_page_config\s*=\s*(\{.+?\});\s*<\/script>/s);
+    if(m2){
+      const cfg=JSON.parse(m2[1]);
+      const tracks=cfg?.clip?.text_tracks||[];
+      if(tracks.length>0){
+        const enT=tracks.find(t=>t.lang==='en')||tracks[0];
+        const vtt=await proxyFetch(enT.url);
+        const caps=parseVtt(vtt);
+        if(caps&&caps.length>2) return caps;
+      }
+    }
+  }catch(e){console.warn('vimeo page fail:',e.message);}
+
+  return null;
+}
+
+function parseVtt(vtt){
+  const caps=[];const lines=vtt.split('\n');let i=0;
+  while(i<lines.length){
+    const l=lines[i].trim();
+    const tm=l.match(/(\d{1,2}:\d{2}:\d{2}[.,]\d{3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{3})/);
+    if(tm){
+      const start=vttTime(tm[1]),end=vttTime(tm[2]);i++;
+      const tx=[];
+      while(i<lines.length&&lines[i].trim()!==''){tx.push(lines[i].trim().replace(/<[^>]+>/g,''));i++;}
+      const text=tx.join(' ').trim();
+      if(text) caps.push({start,end,dur:end-start,text});
+    }else i++;
+  }
+  return caps.length>0?caps:null;
+}
+function vttTime(s){const p=s.replace(',','.').split(':');return+p[0]*3600+ +p[1]*60+ +p[2];}
+
+function submitManual(){
+  const raw=document.getElementById('transcript-area').value.trim();
+  const errEl=document.getElementById('manual-error');
+  errEl.style.display='none';
+  if(!raw){errEl.textContent='Por favor pega la transcripción primero.';errEl.style.display='block';return;}
+  const caps=parseManualTranscript(raw);
+  if(!caps||caps.length<2){
+    errEl.textContent='No se pudo leer la transcripción. Asegúrate de copiar el texto completo desde YouTube.';
+    errEl.style.display='block';return;
+  }
+  finishLoad(caps);
+}
+
+function parseManualTranscript(raw){
+  const lines=raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  const timeRe=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
+  const hasTimestamps=lines.some(l=>timeRe.test(l));
+  if(hasTimestamps){
+    const caps=[];let curTime=null,textBuf=[];
+    for(const line of lines){
+      const m=line.match(timeRe);
+      if(m){
+        if(curTime!==null&&textBuf.length>0){caps.push({start:curTime,text:textBuf.join(' ')});textBuf=[];}
+        const h=m[3]?parseInt(m[1]):0;
+        const min=m[3]?parseInt(m[2]):parseInt(m[1]);
+        const sec=m[3]?parseInt(m[3]):parseInt(m[2]);
+        curTime=h*3600+min*60+sec;
+      }else if(curTime!==null){
+        if(!line.match(/^\[.+\]$/)) textBuf.push(line);
+      }
+    }
+    if(curTime!==null&&textBuf.length>0) caps.push({start:curTime,text:textBuf.join(' ')});
+    for(let i=0;i<caps.length;i++){caps[i].end=i+1<caps.length?caps[i+1].start:caps[i].start+5;caps[i].dur=caps[i].end-caps[i].start;}
+    if(caps.length>2) return caps;
+  }
+  if(raw.includes('-->')){const c=parseVtt(raw);if(c&&c.length>2)return c;}
+  const words=raw.split(/\s+/).filter(w=>w.replace(/[^a-zA-Z]/g,'').length>0);
+  if(words.length<5) return null;
+  const CHUNK=10,caps=[];
+  for(let i=0;i<words.length;i+=CHUNK){
+    const t=i*0.6;
+    caps.push({start:t,end:t+CHUNK*0.6,dur:CHUNK*0.6,text:words.slice(i,i+CHUNK).join(' ')});
+  }
+  return caps.length>1?caps:null;
+}
+
+// ── Contractions + reductions (weight 10) ─────────────────────────────────
+const CONTRACTIONS=/\b(I'm|you're|he's|she's|it's|we're|they're|I've|you've|we've|they've|I'll|you'll|he'll|she'll|it'll|we'll|they'll|I'd|you'd|he'd|she'd|we'd|they'd|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|won't|wouldn't|can't|couldn't|shouldn't|mustn't|haven't|hasn't|hadn't|that's|what's|there's|here's|who's|how's|gonna|wanna|gotta|kinda|sorta|lemme|gimme|y'all|could've|would've|should've|might've|must've|ain't|I'mma|tryna|dunno|betcha|whatcha|gotcha|whaddya|howdya|didja|wouldja|couldja|hafta|oughta|coulda|woulda|shoulda|mighta|'cause|cuz)\b/gi;
+
+// ── Phrasal verbs — BOTH parts always get blanked together ────────────────
+const PHRASAL=['look up','give up','put on','take off','come on','go on','find out','turn on','turn off','pick up','set up','show up','come back','go back','get up','sit down','stand up','move on','carry on','go ahead','run out','work out','figure out','bring up','keep up','make up','end up','grow up','break down','slow down','calm down','break up','catch up','get over','get through','look after','put away','throw away','get together','get along','watch out','hold on','hang on',
+'wake up','speak up','give in','give back','set out','take up','look into','think about','talk about','care about','worry about','know about','forget about','deal with','come up','come out','go out','take out','put out','check out','try out','point out','leave out','drop out','fall out','burn out','turn out','help out','hand out','stand out','reach out','stick out','wear out','start over','take over','hand over','get over','go over','look over','turn over','think over','talk over','come over','fall over','move over','pull over',
+'fall apart','tear apart','pull apart','take apart',
+'step back','fight back','hold back','pull back','push back','cut back','sit back','turn back','turn around','come around','go around','look around','walk around',
+'get away','run away','walk away','look away','stay away','give away','take away','drive away','pass away',
+'break into','look into','get into','go into','come into','run into','fall into',
+'put up with','come up with','get rid of','look up to','look down on','make fun of',
+'calm down','turn down','let down','write down','bring down','shut down','put down','go down','fall down',
+'sign up','wind up','team up','line up','build up','open up','close up','add up','sum up','give up'];
+
+// ── Words to NEVER blank ─────────────────────────────────────────────────
+const SKIP_WORDS=new Set([
+  // Fillers & sounds
+  'okay','ok','um','uh','hmm','hm','mhm','mmm','ah','oh','ow','hey','hi','bye',
+  'yeah','yep','nope','yup','ooh','whoa','wow','aww','aw','ha','haha',
+  // Titles
+  'mr','mrs','ms','dr',
+  // Basic auxiliaries (hispanohablantes los escuchan fácilmente)
+  'is','am','are','was','were','be','been','being',
+  'has','have','had','having',
+  'do','does','did',
+  'will','would','shall','should','may','might','must','can','could',
+  // Short function words
+  'i','a','an','the','in','on','at','of','to','and','but','or','for',
+  'with','by','from','as','it','no','not','if','up','out','all','one',
+  'some','this','that','we','they','you','who','what','where','when',
+  'how','then','now','so','well','like','just','get','go','right',
+]);
+
+// ── Common verbs (weight 7) ───────────────────────────────────────────────
+const VERB_LIST=new Set(['make','know','think','come','see','look','want','give','use','tell','ask','feel','try','leave','call','keep','let','begin','show','hear','play','run','move','live','believe','hold','bring','happen','write','sit','stand','lose','pay','meet','continue','learn','change','lead','understand','watch','follow','stop','create','speak','read','spend','grow','open','walk','win','offer','remember','love','consider','appear','buy','wait','serve','send','expect','build','stay','fall','cut','reach','remain','suggest','raise','pass','sell','report','decide','pull','push','turn','start','end','help','need','mean','find','put','take','say','go','got','came','went','took','made','said','felt','knew','thought','saw','heard','left','found','told','showed','brought','kept','held','became','began','grew','led','understood']);
+
+// ── Adjectives (weight 6) ─────────────────────────────────────────────────
+const ADJ_LIST=new Set(['happy','sad','tired','excited','angry','scared','beautiful','ugly','big','small','fast','slow','old','young','good','bad','hard','easy','important','difficult','wonderful','terrible','amazing','awful','great','horrible','fantastic','interesting','boring','funny','serious','simple','complex','different','similar','special','normal','natural','possible','impossible','necessary','ready','sure','clear','true','false','real','free','full','hot','cold','long','short','high','low','new','old','early','late','right','wrong','dark','light','strong','weak','rich','poor','safe','dangerous','healthy','sick','lucky','busy','quiet','loud','nice','kind','mean','smart','stupid','strange','familiar','perfect','terrible','incredible','obvious','typical','common','rare','popular','famous','ordinary','extra','total','sudden','recent','future','past','present']);
+
+function wordWeight(word,cap){
+  const lo=word.toLowerCase(),cl=cap.text.toLowerCase();
+
+  // ── Hard skip ────────────────────────────────────────────────────────────
+  if(SKIP_WORDS.has(lo)) return 0;
+  if(/^\d+$/.test(word)) return 0;
+  if(lo.length<=2&&!lo.includes("'")) return 0;
+
+  // Skip proper nouns (capitalized mid-sentence, not after period/comma)
+  if(/^[A-Z]/.test(word)){
+    const idx=cap.text.indexOf(word);
+    if(idx>0&&!/[.!?]\s*$/.test(cap.text.slice(0,idx))) return 0;
+  }
+
+  let w=1;
+
+  // ── Contractions & reductions: 10 ───────────────────────────────────────
+  CONTRACTIONS.lastIndex=0;
+  if(CONTRACTIONS.test(word)){CONTRACTIONS.lastIndex=0;return 10;}
+
+  // ── Phrasal verb components: 9 ───────────────────────────────────────────
+  for(const pv of PHRASAL){
+    if(cl.includes(pv.toLowerCase())&&pv.split(' ').some(p=>p===lo)){w=Math.max(w,9);break;}
+  }
+
+  // ── Common verbs: 7 ──────────────────────────────────────────────────────
+  if(VERB_LIST.has(lo)) w=Math.max(w,7);
+
+  // ── Verb forms (-ed, -ing that aren't gerunds of skip-words): 6 ──────────
+  if(w<6&&lo.length>4&&/(?:ed|ing)$/.test(lo)&&!SKIP_WORDS.has(lo.replace(/(?:ed|ing)$/,''))) w=Math.max(w,6);
+
+  // ── Adjectives: 6 ────────────────────────────────────────────────────────
+  if(ADJ_LIST.has(lo)) w=Math.max(w,6);
+
+  // ── Adjective suffixes (-ful,-less,-ous,-ive,-able,-ible): 5 ─────────────
+  if(w<5&&lo.length>5&&/(?:ful|less|ous|ive|able|ible|ical)$/.test(lo)) w=Math.max(w,5);
+
+  // ── Adverbs (-ly): 5 ─────────────────────────────────────────────────────
+  if(w<5&&lo.length>4&&/ly$/.test(lo)) w=Math.max(w,5);
+
+  // ── Length fallback for non-trivial words ────────────────────────────────
+  if(w===1){
+    if(lo.length>=7) w=3;
+    else if(lo.length>=5) w=2;
+  }
+  return w;
+}
+
+function makeBlanks(caps,pct,phraseLen){
+  phraseLen=phraseLen||1;
+
+  // ── Sentence dictation mode (phraseLen === -1) ────────────────────────────
+  if(phraseLen===-1){
+    const capScores=[];
+    for(const cap of caps){
+      const words=[...cap.text.matchAll(/\b[a-zA-Z'][a-zA-Z']*\b/g)];
+      if(words.length<4) continue; // skip very short captions
+      const score=words.reduce((a,m)=>a+wordWeight(m[0],cap),0)/words.length;
+      capScores.push({cap,score});
+    }
+    capScores.sort((a,b)=>b.score-a.score);
+    const n=Math.max(3,Math.round(capScores.length*pct/100));
+    return capScores.slice(0,n)
+      .sort((a,b)=>a.cap.start-b.cap.start)
+      .map(({cap})=>({cap,word:cap.text,wt:10,pos:0,fullSentence:true}));
+  }
+
+  // ── Practice mode: blank EVERY word ─────────────────────────────────────
+  if(S.practiceMode){
+    const result=[];
+    for(const cap of caps){
+      const words=[...cap.text.matchAll(/\b[a-zA-Z'][a-zA-Z']*\b/g)]
+        .map(m=>({word:m[0],pos:m.index}));
+      words.forEach(({word,pos})=>result.push({cap,word,wt:5,pos}));
+    }
+    result.sort((a,b)=>a.cap.start!==b.cap.start?a.cap.start-b.cap.start:a.pos-b.pos);
+    return result;
+  }
+
+  // ── blankAll modes: advanced (show first 30%) and expert (show opening words) ─
+  if(S.blankAll){
+    const result=[];
+    for(const cap of caps){
+      const words=[...cap.text.matchAll(/\b[a-zA-Z'][a-zA-Z']*\b/g)]
+        .map(m=>({word:m[0],pos:m.index}));
+      if(words.length<2) continue;
+
+      const visiblePos=new Set();
+
+      if(S.showPct>0){
+        // Advanced: show first showPct% of words in each caption
+        const showN=Math.max(1,Math.round(words.length*S.showPct/100));
+        words.slice(0,showN).forEach(w=>visiblePos.add(w.pos));
+      } else {
+        // Expert: show first word + consecutive skip words after it
+        visiblePos.add(words[0].pos);
+        let wi=1;
+        while(wi<words.length&&SKIP_WORDS.has(words[wi].word.toLowerCase())){
+          visiblePos.add(words[wi].pos);
+          wi++;
+        }
+      }
+
+      // Proper nouns (names of people/places) always visible
+      words.forEach(({word,pos})=>{
+        if(/^[A-Z]/.test(word)&&pos>0&&!/[.!?]\s*$/.test(cap.text.slice(0,pos)))
+          visiblePos.add(pos);
+      });
+
+      // Blank every word not in the visible set
+      words.forEach(({word,pos})=>{
+        if(!visiblePos.has(pos)) result.push({cap,word,wt:5,pos});
+      });
+    }
+    result.sort((a,b)=>a.cap.start!==b.cap.start?a.cap.start-b.cap.start:a.pos-b.pos);
+    return result;
+  }
+
+  // ── Paso 1: seleccionar palabras ancla por peso ──────────────────────────
+  const candidates=[];
+  for(const cap of caps){
+    for(const match of [...cap.text.matchAll(/\b[a-zA-Z'][a-zA-Z']*\b/g)]){
+      const w=match[0];
+      const wt=wordWeight(w,cap);
+      if(wt===0) continue;
+      candidates.push({cap,word:w,wt,pos:match.index});
+    }
+  }
+  candidates.sort((a,b)=>b.wt!==a.wt?b.wt-a.wt:Math.random()-.5);
+  const target=Math.max(5,Math.round(candidates.length*pct/100));
+  const chosen=[],chosenKeys=new Set(),capCount=new Map();
+
+  for(const c of candidates){
+    if(chosen.length>=target) break;
+    const key=`${c.cap.start}:${c.pos}`;
+    if(chosenKeys.has(key)) continue;
+    const used=capCount.get(c.cap)||0;
+    const capWords=c.cap.text.split(/\s+/).length;
+    const max=Math.ceil(capWords/(phraseLen>1?phraseLen:3));
+    if(used>=max) continue;
+    chosen.push(c); chosenKeys.add(key); capCount.set(c.cap,used+1);
+
+    // Phrasal verb: agregar palabra(s) compañera(s)
+    if(c.wt>=9&&phraseLen===1){
+      const cl=c.cap.text.toLowerCase();
+      for(const pv of PHRASAL){
+        if(!cl.includes(pv.toLowerCase())) continue;
+        const parts=pv.split(' ');
+        if(!parts.some(p=>p===c.word.toLowerCase())) continue;
+        for(const part of parts){
+          if(part===c.word.toLowerCase()) continue;
+          const pm=new RegExp('\\b'+part+'\\b','i').exec(c.cap.text);
+          if(!pm) continue;
+          const pk=`${c.cap.start}:${pm.index}`;
+          if(chosenKeys.has(pk)) continue;
+          chosen.push({cap:c.cap,word:pm[0],wt:9,pos:pm.index});
+          chosenKeys.add(pk); capCount.set(c.cap,(capCount.get(c.cap)||0)+1);
+        }
+        break;
+      }
+    }
+  }
+
+  // ── Paso 2: en modo frase, expandir cada ancla a phraseLen palabras ──────
+  if(phraseLen>1){
+    // Mapear TODAS las palabras de cada caption (incluyendo palabras de función)
+    const capAllWords=new Map();
+    for(const cap of caps){
+      capAllWords.set(cap,[...cap.text.matchAll(/\b[a-zA-Z'][a-zA-Z']*\b/g)]
+        .map(m=>({word:m[0],pos:m.index})));
+    }
+    const extKeys=new Set(chosenKeys);
+    const extended=[...chosen];
+
+    for(const anchor of chosen){
+      const allW=capAllWords.get(anchor.cap);
+      if(!allW) continue;
+      const ai=allW.findIndex(w=>w.pos===anchor.pos);
+      if(ai===-1) continue;
+      // Frase: empezar 1 palabra antes del ancla para dar contexto
+      const startI=Math.max(0,ai-1);
+      const endI=Math.min(allW.length-1,startI+phraseLen-1);
+      for(let i=startI;i<=endI;i++){
+        const w=allW[i];
+        const k=`${anchor.cap.start}:${w.pos}`;
+        if(extKeys.has(k)) continue;
+        // En modo frase, incluir TODAS las palabras (incluso las de SKIP_WORDS)
+        // para que el reto sea transcribir la frase completa
+        extended.push({cap:anchor.cap,word:w.word,wt:5,pos:w.pos});
+        extKeys.add(k);
+      }
+    }
+    extended.sort((a,b)=>a.cap.start!==b.cap.start?a.cap.start-b.cap.start:a.pos-b.pos);
+    return extended;
+  }
+
+  chosen.sort((a,b)=>a.cap.start!==b.cap.start?a.cap.start-b.cap.start:a.pos-b.pos);
+  return chosen;
+}
+
+function distractors(correct,allCaps){
+  const pool=new Set();
+  for(const c of allCaps){
+    (c.text.match(/\b[a-zA-Z']{2,}\b/g)||[]).forEach(w=>{if(w.toLowerCase()!==correct.toLowerCase())pool.add(w);});
+  }
+  return [...pool].sort(()=>Math.random()-.5).slice(0,3)
+    .concat(['the','a','is','was','not','just','very','so','but','can','will'])
+    .filter((w,i,arr)=>arr.indexOf(w)===i&&w.toLowerCase()!==correct.toLowerCase())
+    .slice(0,3);
+}
+
+window.onYouTubeIframeAPIReady=()=>{S._ytReady=true;};
+
+// ── Vimeo SDK helpers ─────────────────────────────────────────────────────────
+function vimeoPlay(){if(S.vimeoPlayer){S.vimeoPlayer.setVolume(1).catch(()=>{});S.vimeoPlayer.play().catch(()=>{});}}
+function vimeoPause(){if(S.vimeoPlayer)S.vimeoPlayer.pause().catch(()=>{});}
+function vimeoSeek(t){if(S.vimeoPlayer)S.vimeoPlayer.setCurrentTime(t).catch(()=>{});}
+
+function initPlayer(){
+  try{if(S.player)S.player.destroy();}catch(e){}
+  try{if(S.vimeoPlayer)S.vimeoPlayer.destroy();}catch(e){}
+  S.vimeoIframe=null; S.vimeoPlayer=null; S.vimeoTime=0; S.vimeoReady=false; S.timerStarted=false;
+  document.querySelector('.video-col').innerHTML='<div id="yt-wrapper"><div id="yt-player"></div></div>';
+  if(S.platform==='youtube'){
+    const tryCreate=()=>{
+      if(typeof YT==='undefined'||!YT.Player){setTimeout(tryCreate,400);return;}
+      S.player=new YT.Player('yt-player',{
+        width:'100%',height:'100%',
+        videoId:S.vid,
+        playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:0},
+        events:{
+          onReady(ev){
+            // Muted play+pause unlocks audio on iOS without requiring a tap
+            ev.target.mute();
+            ev.target.playVideo();
+            setTimeout(()=>{ev.target.pauseVideo();ev.target.unMute();showBlank(0);},300);
+          },
+          onStateChange(ev){
+            if(ev.data===YT.PlayerState.PLAYING&&S.seg&&!S.answered){
+              // Start timer on first play
+              if(!S.timerStarted){
+                S.timerStarted=true;
+                clearTimeout(S._ytTimerDelay);
+                S._ytTimerDelay=setTimeout(()=>{if(!S.answered)startTimer();},1500);
+              }
+              // Reschedule sentence pause (in case it was missed)
+              if(!S.answered&&!S.paused) scheduleSentencePause(S.seg.cap);
+            }
+          }
+        },
+      });
+    };
+    tryCreate();
+  }else if(S.platform==='vimeo'){
+    const f=document.createElement('iframe');
+    const hParam=S.hash?`&h=${S.hash}`:'';
+    f.src=`https://player.vimeo.com/video/${S.vid}?playsinline=1&muted=1${hParam}`;
+    f.style.cssText='width:100%;height:100%;';
+    f.frameBorder='0';f.allowFullscreen=true;
+    f.allow='autoplay; fullscreen; picture-in-picture';
+    document.getElementById('yt-wrapper').innerHTML='';
+    document.getElementById('yt-wrapper').appendChild(f);
+    S.vimeoIframe=f;
+    // Use Vimeo Player SDK — handles mobile audio policy correctly
+    const waitSdk=()=>{
+      if(typeof Vimeo==='undefined'||!Vimeo.Player){setTimeout(waitSdk,300);return;}
+      const player=new Vimeo.Player(f);
+      S.vimeoPlayer=player;
+      player.ready().then(()=>{
+        S.vimeoReady=true;
+        const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if(isIOS){
+          // iOS blocks unmuting via SDK — need a real tap
+          const overlay=document.createElement('div');
+          overlay.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);cursor:pointer;z-index:9;border-radius:8px;';
+          overlay.innerHTML='<div style="background:#fff;border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 4px 20px rgba(0,0,0,.4);">▶</div>';
+          overlay.addEventListener('click',()=>{
+            overlay.remove();
+            player.setVolume(1).catch(()=>{});
+            showBlank(0);
+          },{once:true});
+          const wrap=document.getElementById('yt-wrapper');
+          wrap.style.position='relative';
+          wrap.appendChild(overlay);
+        }else{
+          // Android: muted autoplay works, then unmute
+          player.play().then(()=>{
+            setTimeout(()=>{
+              player.pause()
+                .then(()=>player.setVolume(1))
+                .then(()=>showBlank(0))
+                .catch(()=>showBlank(0));
+            },300);
+          }).catch(()=>showBlank(0));
+        }
+      }).catch(()=>{if(!S.vimeoReady){S.vimeoReady=true;showBlank(0);}});
+      player.on('timeupdate',data=>{
+        S.vimeoTime=data.seconds||0;
+        const cap=S.seg?S.seg.cap:null;
+        if(!cap||S.answered||S.paused) return;
+        if(!S.timerStarted&&S.vimeoTime>=cap.start){S.timerStarted=true;startTimer();}
+        if(S.vimeoTime>=cap.end){clearSentenceTimer();vimeoPause();}
+      });
+    };
+    waitSdk();
+    // Fallback: if SDK never fires ready, show blanks anyway
+    setTimeout(()=>{if(!S.vimeoReady){S.vimeoReady=true;showBlank(0);}},5000);
+  }else{showBlank(0);}
+}
+
+function seekPlay(t){
+  const pre=Math.max(0,t-1.5);
+  S.timerStarted=false; // timer restarts when video reaches sentence
+  if(S.platform==='youtube'){
+    try{if(!S.player||!S.player.seekTo)return;S.player.seekTo(pre,true);S.player.playVideo();}catch(e){}
+  }else if(S.platform==='vimeo'){
+    vimeoSeek(pre);
+    vimeoPlay();
+  }
+}
+function pausePlay(){
+  if(S.platform==='youtube'){try{if(S.player?.pauseVideo)S.player.pauseVideo();}catch(e){}}
+  else if(S.platform==='vimeo'){vimeoPause();}
+}
+function clearSentenceTimer(){
+  if(S.sentenceTimer){clearTimeout(S.sentenceTimer);S.sentenceTimer=null;}
+  if(S.sentenceWatcher){clearInterval(S.sentenceWatcher);S.sentenceWatcher=null;}
+}
+function scheduleSentencePause(cap){
+  clearSentenceTimer();
+  // YouTube: poll getCurrentTime() synchronously
+  if(S.platform==='youtube'){
+    S.sentenceWatcher=setInterval(()=>{
+      if(S.answered||S.paused){clearSentenceTimer();return;}
+      try{
+        const t=S.player?.getCurrentTime?.()??null;
+        if(t!=null&&t>=cap.end){clearSentenceTimer();pausePlay();}
+      }catch(e){}
+    },150);
+  }
+  // Vimeo: pausing is handled by the 'timeupdate' message listener above.
+  // Safety fallback for both: in case events/polling miss the exact moment
+  const dur=Math.max(3000,(cap.end-cap.start)*1000+3000);
+  S.sentenceTimer=setTimeout(()=>{
+    clearSentenceTimer();
+    if(!S.answered&&!S.paused) pausePlay();
+  },dur);
+}
+function reportError(){
+  const btn=document.getElementById('report-btn');
+  if(btn?.classList.contains('sent')) return;
+  const group=sentenceGroup(S.idx);
+  const expected=group.map(bi=>S.blanks[bi].word);
+  const payload={url:S.url,sentence:S.seg?.cap?.text||'',expected,timestamp:new Date().toISOString()};
+  fetch('/report-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .catch(()=>{
+      const body=`Error en Shadow the Scene\n\nVideo: ${payload.url}\nOración: ${payload.sentence}\nPalabras esperadas: ${expected.join(', ')}\nFecha: ${payload.timestamp}`;
+      window.open(`mailto:isabellacabarique@gmail.com?subject=Error%20Shadow%20the%20Scene&body=${encodeURIComponent(body)}`);
+    });
+  if(btn){btn.textContent='✓ Reportado';btn.classList.add('sent');}
+}
+
+function makeReportBtn(){
+  // Legacy stub — report button is now static in game-controls
+  return document.createElement('span');
+}
+
+function replaySeg(){
+  if(!S.seg)return;
+  clearTimer();
+  S.timerStarted=false;
+  seekPlay(S.seg.cap.start);
+  scheduleSentencePause(S.seg.cap);
+  setTimeout(()=>{if(!S.answered&&!S.timerStarted){S.timerStarted=true;startTimer();}},4000);
+}
+
+// Returns all blank indices that share the same caption as blanks[idx]
+function sentenceGroup(idx){
+  const cap=S.blanks[idx].cap;
+  return S.blanks.map((_,i)=>i).filter(i=>S.blanks[i].cap===cap);
+}
+
+function showBlank(idx){
+  if(idx<0||idx>=S.blanks.length) return;
+  // Normalize to the first blank in this sentence
+  const cap=S.blanks[idx].cap;
+  while(idx>0&&S.blanks[idx-1].cap===cap) idx--;
+
+  const prevCap=S.seg?S.seg.cap:null;
+  S.idx=idx; S.answered=false; S.seg=S.blanks[idx];
+  const group=sentenceGroup(idx);
+  const last=group[group.length-1];
+
+  buildSentenceBar(idx);
+  refreshStats();
+  const prog=group.length>1?`${idx+1}-${last+1} / ${S.blanks.length}`:`${idx+1} / ${S.blanks.length}`;
+  document.getElementById('blank-prog').textContent=prog;
+  document.getElementById('g-blanks').textContent=prog.replace(' ','');
+  clearFb();
+  // Reset report button
+  const rb=document.getElementById('report-btn');
+  if(rb){rb.textContent='🚩 Reportar error';rb.classList.remove('sent');}
+  // Hide sel-options-bar between blanks (rebuilt by setupSelOptionsBar)
+  document.getElementById('sel-options-bar').style.display='none';
+
+  if(S.mode==='selection') setupSelGroup(group);
+  else setupTypGroup(group);
+
+  S.timerStarted=false;
+  const isNewSentence=cap!==prevCap;
+  if(!S.paused&&isNewSentence){
+    seekPlay(cap.start);
+    scheduleSentencePause(cap);
+    // YouTube: onStateChange starts timer after pre-roll
+    // Vimeo:   timeupdate event starts timer when t >= cap.start
+    // Fallback for both in case events don't fire:
+    setTimeout(()=>{if(!S.answered&&!S.timerStarted){S.timerStarted=true;startTimer();}},4000);
+  }else{
+    startTimer();
+  }
+}
+
+function setupTypGroup(group){
+  S._typGroup=group;
+  S._typTyped=group.map(()=>'');
+  S._typWordIdx=0;
+  if(S.practiceMode){
+    focusMasterInput();
+  }else{
+    setTimeout(()=>focusLboxWord(group[0]),80);
+  }
+}
+
+function focusMasterInput(){
+  const mi=document.getElementById('prac-master-input');
+  if(!mi) return;
+  mi.value='';
+  // Attach handler fresh each time (in case it was replaced)
+  mi.oninput=handleMasterInput;
+  mi.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();}};
+  // Focus without setTimeout to preserve mobile gesture chain
+  try{mi.focus();}catch(e){}
+}
+
+function handleMasterInput(){
+  const mi=document.getElementById('prac-master-input');
+  if(!mi||!S.practiceMode||S.answered) return;
+  const val=mi.value.replace(/[^a-zA-Z''\-]/g,'');
+  mi.value=val; // strip non-letter chars back
+  const group=S._typGroup;
+  if(!group) return;
+  const gi=S._typWordIdx||0;
+  if(gi>=group.length) return;
+  const bi=group[gi];
+  const word=S.blanks[bi].word;
+  // Update typed display
+  const typedEl=document.getElementById(`prac-t-${bi}`);
+  if(typedEl) typedEl.textContent=val;
+  if(val.length>=word.length){
+    const typed=val.slice(0,word.length);
+    mi.value=''; // clear for next word — keyboard stays open
+    const ok=norm(typed)===norm(word);
+    S.blankResults[bi]={ok,correct:word,given:typed};
+    lockLboxWord(bi,typed,word);
+    if(gi+1<group.length){
+      S._typWordIdx=gi+1;
+      // No focus needed — master input already focused
+    }else{
+      setTimeout(()=>submitLetterTyping(group),250);
+    }
+  }
+}
+
+function focusLboxWord(bi){
+  const inp=document.getElementById(`iblk-${bi}`);
+  if(inp&&!inp.disabled) inp.focus();
+  // Highlight active word's boxes
+  if(S._typGroup){
+    S._typGroup.forEach(b=>{
+      const wrap=document.getElementById(`lboxwrap-${b}`);
+      if(!wrap) return;
+      wrap.querySelectorAll('.lbox').forEach(lb=>{
+        if(!lb.classList.contains('lbox-ok')&&!lb.classList.contains('lbox-bad')&&!lb.classList.contains('lbox-locked')){
+          lb.classList.toggle('lbox-on',b===bi);
+        }
+      });
+    });
+  }
+}
+
+function updateLboxes(bi,val){
+  // Practice mode: update typed overlay span
+  const typedEl=document.getElementById(`prac-t-${bi}`);
+  if(typedEl){typedEl.textContent=val;return;}
+  // Normal letter boxes
+  const wrap=document.getElementById(`lboxwrap-${bi}`);
+  if(!wrap) return;
+  const boxes=wrap.querySelectorAll('.lbox');
+  boxes.forEach((box,i)=>{box.textContent=val[i]||'';});
+}
+
+function lockLboxWord(bi,typed,wordStr){
+  const inp=document.getElementById(`iblk-${bi}`);
+  if(inp) inp.disabled=true;
+  // Practice mode: color the ghost word green/red
+  const ghostEl=document.getElementById(`prac-g-${bi}`);
+  if(ghostEl){
+    const typedEl=document.getElementById(`prac-t-${bi}`);
+    if(typedEl) typedEl.textContent='';
+    const ok=typed.toLowerCase()===wordStr.toLowerCase();
+    ghostEl.style.opacity='1';
+    ghostEl.style.color=ok?'#a5d6a7':'#ef9a9a';
+    return;
+  }
+  // Normal letter boxes
+  const wrap=document.getElementById(`lboxwrap-${bi}`);
+  if(!wrap) return;
+  const boxes=wrap.querySelectorAll('.lbox');
+  const correct=wordStr.split('');
+  const given=typed.split('');
+  boxes.forEach((box,i)=>{
+    box.textContent=given[i]||'';
+    box.classList.remove('lbox-on');
+    const match=(given[i]||'').toLowerCase()===(correct[i]||'').toLowerCase();
+    box.classList.add(match?'lbox-ok':'lbox-bad');
+  });
+}
+
+function setupSelGroup(group){
+  // Selection: populate the options bar below the sentence
+  setupSelOptionsBar(group);
+}
+
+function setupSelOptionsBar(group){
+  const bar=document.getElementById('sel-options-bar');
+  S._selAnswers=new Array(group.length).fill(null);
+
+  function showOpts(gi){
+    bar.innerHTML=''; bar.style.display='flex';
+    const blankIdx=group[gi];
+    const b=S.blanks[blankIdx];
+    const opts=[b.word,...distractors(b.word,S.captions)].sort(()=>Math.random()-.5);
+    // Progress label when multiple blanks
+    if(group.length>1){
+      const lbl=document.createElement('div');
+      lbl.style.cssText='width:100%;color:var(--light);font-size:.8rem;font-weight:600;margin-bottom:2px;';
+      lbl.textContent=`Espacio ${gi+1} de ${group.length}`;
+      bar.appendChild(lbl);
+    }
+    opts.forEach(o=>{
+      const btn=document.createElement('button');
+      btn.className='sel-opt-btn';
+      btn.textContent=o;
+      btn.onclick=()=>{
+        if(S.answered) return;
+        S._selAnswers[gi]={given:o,correct:b.word,blankIdx};
+        // Show chosen word in the blank span
+        const span=document.getElementById(`iblk-${blankIdx}`);
+        if(span){span.textContent=o;span.style.color='#90caf9';span.style.borderBottomColor='#4c8eff';}
+        if(gi+1<group.length) setTimeout(()=>showOpts(gi+1),180);
+        else setTimeout(()=>submitSelInline(group),300);
+      };
+      bar.appendChild(btn);
+    });
+  }
+  showOpts(0);
+}
+
+function submitSelInline(group){
+  if(S.answered) return;
+  S.answered=true; clearTimer(); clearSentenceTimer();
+  const results=S._selAnswers.map((a,i)=>{
+    if(!a){const bi=group[i];return{blankIdx:bi,given:'',correct:S.blanks[bi].word,ok:false};}
+    return{...a,ok:norm(a.given)===norm(a.correct)};
+  });
+  // Color the option buttons
+  const bar=document.getElementById('sel-options-bar');
+  group.forEach((blankIdx,gi)=>{
+    const correct=S.blanks[blankIdx].word;
+    bar.querySelectorAll(`.sel-opt-btn[data-grp="${gi}"]`).forEach(btn=>{
+      btn.disabled=true;
+      if(norm(btn.textContent)===norm(correct)) btn.classList.add('ok');
+      else if(S._selAnswers[gi]?.given===btn.textContent) btn.classList.add('bad');
+    });
+  });
+  // Fill inline blank spans with selected or correct word
+  results.forEach(r=>{
+    const span=document.getElementById(`iblk-${r.blankIdx}`);
+    if(span){span.textContent=r.ok?r.correct:r.correct;span.style.color=r.ok?'#a5d6a7':'#64b5f6';span.style.borderBottomColor=r.ok?'#66bb6a':'#4c8eff';}
+  });
+  applyGroupResult(results);
+}
+
+function attachInlineInputs(activeIdx){
+  if(S.answered) return;
+  // Practice mode uses master input — no per-word handlers needed
+  if(S.practiceMode) return;
+  const group=sentenceGroup(activeIdx);
+  if(S.mode==='typing') document.getElementById('sel-options-bar').style.display='none';
+
+  // fullSentence mode (single big input) — keep old behavior
+  const firstBlank=S.blanks[group[0]];
+  if(firstBlank&&firstBlank.fullSentence){
+    group.forEach((bi,i)=>{
+      const inp=document.getElementById(`iblk-${bi}`);
+      if(!inp) return;
+      inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){e.preventDefault();submitInlineTyping(group);}
+      });
+    });
+    setTimeout(()=>document.getElementById(`iblk-${group[0]}`)?.focus(),80);
+    return;
+  }
+
+  // Letter-box mode
+  group.forEach((bi,gi)=>{
+    const inp=document.getElementById(`iblk-${bi}`);
+    if(!inp) return;
+    inp.addEventListener('input',()=>{
+      if(S.answered||inp.disabled) return;
+      // Strip non-letter chars
+      let val=inp.value.replace(/[^a-zA-Z''\-]/g,'');
+      inp.value=val;
+      if(S._typTyped) S._typTyped[gi]=val;
+      updateLboxes(bi,val);
+      const word=S.blanks[bi].word;
+      if(val.length>=word.length){
+        // Word complete
+        const typed=val.slice(0,word.length);
+        inp.value=typed;
+        const ok=norm(typed)===norm(word);
+        S.blankResults[bi]={ok,correct:word,given:typed};
+        if(gi+1<group.length){
+          // Focus NEXT input BEFORE disabling current so mobile keyboard stays open
+          const nextInp=document.getElementById(`iblk-${group[gi+1]}`);
+          if(nextInp&&!nextInp.disabled) nextInp.focus();
+          lockLboxWord(bi,typed,word);
+          if(S._typWordIdx!==undefined) S._typWordIdx=gi+1;
+        } else {
+          lockLboxWord(bi,typed,word);
+          setTimeout(()=>submitLetterTyping(group),250);
+        }
+      }
+    });
+    // Prevent backspace going to previous word
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();}
+    });
+  });
+}
+
+function submitLetterTyping(group){
+  if(S.answered) return;
+  S.answered=true; clearTimer(); clearSentenceTimer();
+  const results=group.map(bi=>{
+    const r=S.blankResults[bi];
+    if(r) return{blankIdx:bi,...r};
+    // Not typed (time ran out)
+    const word=S.blanks[bi].word;
+    lockLboxWord(bi,'',word);
+    return{blankIdx:bi,given:'',correct:word,ok:false};
+  });
+  applyGroupResult(results);
+}
+
+function submitInlineTyping(group){
+  if(S.answered) return;
+  const results=group.map((blankIdx)=>{
+    const inp=document.getElementById(`iblk-${blankIdx}`);
+    const given=(inp?.value||'').trim();
+    const correct=S.blanks[blankIdx].word;
+    const isSent=S.blanks[blankIdx].fullSentence;
+    return{blankIdx,given,correct,ok:isSent?normSent(given)===normSent(correct):norm(given)===norm(correct)};
+  });
+  if(results.some(r=>!r.given)) return;
+  S.answered=true; clearTimer(); clearSentenceTimer();
+  // Show inline feedback on inputs
+  results.forEach(r=>{
+    const inp=document.getElementById(`iblk-${r.blankIdx}`);
+    if(inp){
+      if(!r.ok) inp.value=r.correct;
+      inp.disabled=true;
+      inp.classList.add(r.ok?'ok':'bad');
+    }
+  });
+  applyGroupResult(results);
+}
+
+function applyGroupResult(results){
+  const tb=Math.round((S.timeLeft/S.maxTime)*50);
+  let totalPts=0;
+  results.forEach(r=>{
+    S.blankResults[r.blankIdx]={ok:r.ok,correct:r.correct,given:r.given};
+    if(r.ok){
+      const pts=(50+tb)*S.bonus; totalPts+=pts; S.score+=pts; S.cor++; S.streak++;
+      S.bonus=Math.min(4,1+Math.floor(S.streak/3));
+    }else{S.err++;S.streak=0;S.bonus=1;}
+  });
+  S.idx=results[results.length-1].blankIdx;
+  refreshStats();
+  const allOk=results.every(r=>r.ok);
+  const nextIdx=results[results.length-1].blankIdx+1;
+  // Show brief inline feedback
+  const fbEl=document.getElementById('inline-fb');
+  if(allOk){
+    fbEl.className='inline-fb ok'; fbEl.textContent=`✓ +${totalPts} pts`; fbEl.style.display='block';
+  }else{
+    const wrong=results.filter(r=>!r.ok).map(r=>`"${r.correct}"`).join(', ');
+    fbEl.className='inline-fb bad'; fbEl.textContent=`Era: ${wrong}`; fbEl.style.display='block';
+  }
+  if(!allOk) pausePlay();
+  const delay=allOk?1200:2000;
+  setTimeout(()=>{
+    fbEl.style.display='none';
+    nextIdx<S.blanks.length?showBlank(nextIdx):endGame();
+  },delay);
+}
+
+function setFb(id,ok,msg){
+  // Legacy: route to inline-fb
+  const fbEl=document.getElementById('inline-fb');
+  fbEl.className='inline-fb '+(ok?'ok':'bad'); fbEl.textContent=msg; fbEl.style.display='block';
+}
+function clearFb(){const fbEl=document.getElementById('inline-fb');if(fbEl){fbEl.style.display='none';fbEl.textContent='';}}
+function norm(s){return s.toLowerCase().replace(/[^a-z']/g,'');}
+function normSent(s){return s.toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();}
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function buildSentenceBar(activeIdx){
+  const currentCap=S.blanks[activeIdx].cap;
+  const capIdx=S.captions.indexOf(currentCap);
+  const bar=document.getElementById('sentence-bar');
+  bar.classList.toggle('practice-bar',!!S.practiceMode);
+
+  if(S.practiceMode){
+    // Show full scrollable transcript
+    let html='<div class="practice-transcript" id="practice-scroll">';
+    S.captions.forEach((cap,i)=>{
+      let cls='practice-line';
+      if(i<capIdx) cls+=' pline-done';
+      else if(i===capIdx) cls+=' pline-current';
+      else cls+=' pline-future';
+      const id=i===capIdx?'pline-active':'';
+      html+=`<div class="${cls}" ${id?`id="${id}"`:''}>${renderCap(cap,activeIdx,i===capIdx)}</div>`;
+    });
+    html+='</div>';
+    bar.innerHTML=html;
+    // Scroll active line into view
+    setTimeout(()=>{
+      const el=document.getElementById('pline-active');
+      if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    },100);
+  } else {
+    let html='';
+    for(let i=Math.max(0,capIdx-2);i<capIdx;i++){
+      html+=`<div class="cap-line prev">${renderCap(S.captions[i],activeIdx,false)}</div>`;
+    }
+    html+=`<div class="cap-line current">${renderCap(currentCap,activeIdx,true)}</div>`;
+    if(capIdx+1<S.captions.length){
+      html+=`<div class="cap-line next">${renderCap(S.captions[capIdx+1],activeIdx,false)}</div>`;
+    }
+    bar.innerHTML=html;
+  }
+  if(!S.answered) attachInlineInputs(activeIdx);
+}
+
+function renderCap(cap,activeIdx,isCurrent){
+  const segs=[];
+  S.blanks.forEach((b,i)=>{
+    if(b.cap!==cap) return;
+    // Use stored position from makeBlanks (regex-accurate) instead of indexOf
+    const ci=(typeof b.pos==='number')?b.pos:cap.text.toLowerCase().indexOf(b.word.toLowerCase());
+    if(ci!==-1&&ci+b.word.length<=cap.text.length)
+      segs.push({start:ci,end:ci+b.word.length,word:b.word,result:S.blankResults[i],idx:i,isActive:isCurrent,fullSentence:!!b.fullSentence});
+  });
+  if(segs.length===0) return escHtml(cap.text);
+  segs.sort((a,b)=>a.start-b.start);
+  let html='',pos=0;
+  for(const seg of segs){
+    if(seg.start<pos) continue; // skip overlapping segments
+    html+=escHtml(cap.text.slice(pos,seg.start));
+    if(seg.result){
+      if(seg.result.ok){
+        html+=`<span class="filled-ok">${escHtml(seg.word)}</span>`;
+      }else{
+        html+=`<span class="filled-wrong">${escHtml(seg.result.correct)}</span>`;
+      }
+    }else if(seg.isActive&&S.mode==='typing'){
+      if(seg.fullSentence){
+        html+=`<input class="inline-blank sentence-blank" id="iblk-${seg.idx}" data-bi="${seg.idx}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe lo que escuchas…">`;
+      }else{
+        if(S.practiceMode){
+          // Practice: show word as gray text, invisible input on top
+          html+=`<span class="prac-word-entry" id="lboxwrap-${seg.idx}" data-bi="${seg.idx}" onclick="focusLboxWord(${seg.idx})"><span class="prac-word-ghost" id="prac-g-${seg.idx}">${escHtml(seg.word)}</span><span class="prac-word-typed" id="prac-t-${seg.idx}"></span><input class="lbox-hidden" id="iblk-${seg.idx}" data-bi="${seg.idx}" maxlength="${seg.word.length}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></span>`;
+        }else{
+          // Letter boxes: one box per character
+          const boxes=Array.from(seg.word).map((_,i)=>`<span class="lbox lbox-on" data-pos="${i}"></span>`).join('');
+          html+=`<span class="lbox-wrap" id="lboxwrap-${seg.idx}" data-bi="${seg.idx}" onclick="focusLboxWord(${seg.idx})">${boxes}<input class="lbox-hidden" id="iblk-${seg.idx}" data-bi="${seg.idx}" maxlength="${seg.word.length}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></span>`;
+        }
+      }
+    }else if(seg.isActive&&S.mode==='selection'){
+      html+=`<span class="blank-sel" id="iblk-${seg.idx}" data-bi="${seg.idx}">${'_'.repeat(Math.max(4,seg.word.length))}</span>`;
+    }else{
+      // In practice mode, show the actual word for non-active sentences
+      if(S.practiceMode){
+        html+=`<span style="opacity:.5;">${escHtml(seg.word)}</span>`;
+      }else{
+        html+=`<span class="blank" style="opacity:.45">${'_'.repeat(Math.max(4,seg.word.length))}</span>`;
+      }
+    }
+    pos=seg.end;
+  }
+  html+=escHtml(cap.text.slice(pos));
+  return html;
+}
+
+function refreshStats(){
+  document.getElementById('g-pts').textContent=String(S.score).padStart(5,'0');
+  document.getElementById('g-cor').textContent=S.cor;
+  document.getElementById('g-err').textContent=S.err;
+  const bonusEl=document.getElementById('g-bonus');if(bonusEl)bonusEl.textContent=`x${S.bonus}`;
+}
+
+function startTimer(){
+  clearTimer();S.timeLeft=S.maxTime;updTimer();
+  S.timerTick=setInterval(()=>{S.timeLeft-=.1;updTimer();if(S.timeLeft<=0){clearTimer();timeUp();}},100);
+}
+function clearTimer(){if(S.timerTick){clearInterval(S.timerTick);S.timerTick=null;}}
+function updTimer(){
+  const p=Math.max(0,(S.timeLeft/S.maxTime)*100);
+  const bar=document.getElementById('timer-fill');
+  bar.style.width=p+'%';
+  bar.style.background=p>50?'#4caf50':p>25?'#ff9800':'#ff1744';
+}
+function timeUp(){
+  if(S.answered) return;
+  S.answered=true;
+  clearSentenceTimer();
+  const group=sentenceGroup(S.idx);
+  S.lives=Math.max(0,S.lives-1);
+  updateLives();
+  // Show correct words inline
+  group.forEach(blankIdx=>{
+    const correct=S.blanks[blankIdx].word;
+    S.blankResults[blankIdx]={ok:false,correct,given:''};
+    S.err++;
+    if(S.mode==='typing'){
+      const wrap=document.getElementById(`lboxwrap-${blankIdx}`);
+      if(wrap){
+        // Show correct word in red boxes (time ran out)
+        lockLboxWord(blankIdx,'',correct);
+        const boxes=wrap.querySelectorAll('.lbox');
+        boxes.forEach((box,i)=>{box.textContent=correct[i]||'';box.classList.remove('lbox-ok');box.classList.add('lbox-bad');});
+      } else {
+        const inp=document.getElementById(`iblk-${blankIdx}`);
+        if(inp){inp.value=correct;inp.disabled=true;inp.classList.add('bad');}
+      }
+    } else {
+      const span=document.getElementById(`iblk-${blankIdx}`);
+      if(span){span.textContent=correct;span.style.color='#64b5f6';span.style.borderBottomColor='#4c8eff';}
+    }
+  });
+  S.streak=0; S.bonus=1;
+  refreshStats();
+  pausePlay();
+  const nextIdx=group[group.length-1]+1;
+  if(S.lives<=0){
+    setFb(false,'⏱ Sin vidas — ¿Comprar?');
+    showBuyLifeInline(nextIdx);
+  }else{
+    setFb(false,`⏱ ¡Tiempo! ${S.lives} vida${S.lives!==1?'s':''} restante${S.lives!==1?'s':''}`);
+    setTimeout(()=>{clearFb();nextIdx<S.blanks.length?showBlank(nextIdx):endGame();},2000);
+  }
+}
+
+function showBuyLifeInline(nextIdx){
+  const controls=document.getElementById('game-controls');
+  const cost=300;
+  const existing=controls.querySelectorAll('.buy-life-btn');
+  existing.forEach(el=>el.remove());
+  if(S.score>=cost){
+    const buyBtn=document.createElement('button');
+    buyBtn.className='btn-replay buy-life-btn';
+    buyBtn.style.background='#4a148c';
+    buyBtn.textContent=`💜 Comprar vida (-${cost} pts)`;
+    buyBtn.onclick=()=>{
+      S.score-=cost; S.lives=1; updateLives(); refreshStats();
+      controls.querySelectorAll('.buy-life-btn').forEach(el=>el.remove());
+      clearFb();
+      setTimeout(()=>nextIdx<S.blanks.length?showBlank(nextIdx):endGame(),400);
+    };
+    controls.appendChild(buyBtn);
+  }
+  const skipBtn=document.createElement('button');
+  skipBtn.className='btn-replay buy-life-btn';
+  skipBtn.textContent='Continuar →';
+  skipBtn.onclick=()=>{
+    controls.querySelectorAll('.buy-life-btn').forEach(el=>el.remove());
+    clearFb();
+    nextIdx<S.blanks.length?showBlank(nextIdx):endGame();
+  };
+  controls.appendChild(skipBtn);
+}
+
+function updateLives(){
+  const el=document.getElementById('g-lives');
+  if(!el) return;
+  if(S.practiceMode){el.style.display='none';return;}
+  el.style.display='';
+  el.textContent='❤️'.repeat(Math.max(0,S.lives))+'🖤'.repeat(Math.max(0,S.initLives-S.lives));
+}
+
+function prevBlank(){
+  clearTimer();
+  if(S.idx>0){
+    let prev=S.idx-1;
+    const prevCap=S.blanks[prev].cap;
+    while(prev>0&&S.blanks[prev-1].cap===prevCap) prev--;
+    showBlank(prev);
+  }
+}
+function nextBlank(){
+  clearTimer();
+  const group=sentenceGroup(S.idx);
+  const nextIdx=group[group.length-1]+1;
+  nextIdx<S.blanks.length?showBlank(nextIdx):endGame();
+}
+function goToLevel(){
+  clearTimer();clearSentenceTimer();pausePlay();
+  blurMasterInput();
+  show('screen-level');
+}
+
+function blurMasterInput(){
+  const mi=document.getElementById('prac-master-input');
+  if(mi){mi.oninput=null;mi.onkeydown=null;mi.blur();}
+}
+function togglePause(){
+  S.paused=!S.paused;
+  document.getElementById('pause-btn').textContent=S.paused?'▶':'⏸';
+  if(S.paused){clearTimer();clearSentenceTimer();pausePlay();}
+  else{startTimer();if(S.seg){seekPlay(S.seg.cap.start);scheduleSentencePause(S.seg.cap);}}
+}
+function showHelp(){
+  alert('💡 Instrucciones\n\n• Escucha la oración y completa las palabras que faltan.\n• El audio se pausa al terminar cada oración — responde antes de continuar.\n• Tienes 30 segundos por pregunta.\n• Las respuestas más rápidas dan más puntos.\n• Usa 🔁 para repetir el audio de la oración.\n• Acumula rachas para multiplicar tu puntaje.\n\n¡Buena suerte!');
+}
+
+function endGame(){
+  clearTimer();pausePlay();blurMasterInput();
+  const total=S.blanks.length,done=S.cor+S.err;
+  const acc=total>0?Math.round((S.cor/total)*100):0;
+  const comp=total>0?Math.round((done/total)*100):0;
+  document.getElementById('s-pct').textContent=acc+'%';
+  document.getElementById('s-tot').textContent=total;
+  document.getElementById('s-cor').textContent=S.cor;
+  document.getElementById('s-err').textContent=S.err;
+  document.getElementById('s-pts').textContent=S.score;
+  document.getElementById('s-comp').textContent=comp+'%';
+  document.getElementById('s-ls').textContent=(acc/10).toFixed(1)+'/10';
+  document.getElementById('grade-ring').style.borderColor=acc>=80?'#4caf50':acc>=60?'#ff9800':'#e53935';
+
+  // Build transcript review
+  buildTranscriptReview();
+
+  // Reset toggle state
+  const body=document.getElementById('transcript-body');
+  const arrow=document.getElementById('transcript-arrow');
+  body.style.display='none';
+  arrow.style.transform='';
+
+  show('screen-summary');
+}
+
+function toggleTranscript(){
+  const body=document.getElementById('transcript-body');
+  const arrow=document.getElementById('transcript-arrow');
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  arrow.style.transform=open?'':'rotate(180deg)';
+}
+
+function buildTranscriptReview(){
+  const container=document.getElementById('transcript-lines');
+  container.innerHTML='';
+
+  // Collect unique captions (in order) that have blanks
+  const seen=new Set();
+  const caps=[];
+  S.blanks.forEach(b=>{
+    const key=b.cap.start+'_'+b.cap.end;
+    if(!seen.has(key)){seen.add(key);caps.push(b.cap);}
+  });
+
+  caps.forEach(cap=>{
+    const text=cap.text||'';
+    // Gather blanks for this cap with their results
+    const segs=[];
+    S.blanks.forEach((b,i)=>{
+      if(b.cap!==cap) return;
+      const ci=(typeof b.pos==='number')?b.pos:text.toLowerCase().indexOf(b.word.toLowerCase());
+      if(ci!==-1&&ci+b.word.length<=text.length)
+        segs.push({start:ci,end:ci+b.word.length,word:b.word,res:S.blankResults[i]});
+    });
+    segs.sort((a,b)=>a.start-b.start);
+
+    let html='';
+    let cursor=0;
+    for(const seg of segs){
+      if(seg.start<cursor) continue;
+      html+=escHtml(text.slice(cursor,seg.start));
+      const res=seg.res;
+      if(!res){
+        html+=`<span style="background:rgba(100,100,100,.3);border-radius:4px;padding:1px 6px;color:#888;font-style:italic;">${escHtml(seg.word)}</span>`;
+      } else if(res.ok){
+        html+=`<span style="background:rgba(76,175,80,.22);border-radius:4px;padding:1px 6px;color:#a5d6a7;font-weight:600;">${escHtml(seg.word)}</span>`;
+      } else {
+        const givenHtml=res.given?`<span style="font-size:.75em;color:#ef9a9a;text-decoration:line-through;margin-right:3px;">${escHtml(res.given)}</span>`:'';
+        html+=`${givenHtml}<span style="background:rgba(229,57,53,.22);border-radius:4px;padding:1px 6px;color:#ef9a9a;font-weight:600;">${escHtml(seg.word)}</span>`;
+      }
+      cursor=seg.end;
+    }
+    html+=escHtml(text.slice(cursor));
+
+    const line=document.createElement('div');
+    line.style.cssText='background:rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;font-size:.93rem;line-height:1.9;border:1px solid rgba(255,255,255,.08);';
+    line.innerHTML=html;
+    container.appendChild(line);
+  });
+}
+
+function restart(){
+  S.idx=0;S.score=0;S.cor=0;S.err=0;S.bonus=1;S.streak=0;S.lives=S.initLives;S.maxTime=S.initMaxTime;S.timeLeft=S.maxTime;S.answered=false;S.paused=false;S.vimeoTime=0;S.vimeoReady=false;S.timerStarted=false;updateLives();
+  S.blanks=makeBlanks(S.captions,S.pct,S.phraseLen);
+  S.blankResults=new Array(S.blanks.length).fill(null);
+  show('screen-game');initPlayer();
+}
+
+function goHome(){
+  clearTimer();
+  S.captions=[];S.blanks=[];
+  S.startSec=0;S.endSec=0;S._rangeType='all';
+  document.getElementById('url-input').value='';
+  document.getElementById('url-error').style.display='none';
+  document.getElementById('range-panel').classList.remove('active');
+  document.getElementById('transcript-area').value='';
+  show('screen-url');
+}
+
+function htmlDecode(s){const d=document.createElement('div');d.innerHTML=s;return d.textContent||d.innerText||s;}
+</script>
+</body>
+</html>
