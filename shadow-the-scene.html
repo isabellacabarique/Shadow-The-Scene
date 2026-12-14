@@ -311,20 +311,33 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-heigh
 /* ── SUMMARY SCREEN ── */
 .sum-card{background:var(--card);border-radius:20px;padding:40px;max-width:680px;width:100%;}
 .sum-card h2{font-size:2rem;text-align:center;margin-bottom:6px;}
-.grade-ring{width:120px;height:120px;border-radius:50%;border:6px solid #64b5f6;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  margin:18px auto;font-size:2.2rem;font-weight:700;color:#64b5f6;}
-.grade-ring small{font-size:.75rem;color:var(--light);font-weight:400;}
-.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;}
-.scard{background:var(--card2);border-radius:12px;padding:14px;text-align:center;}
-.scard .n{font-size:1.9rem;font-weight:700;}
-.scard .l{font-size:.78rem;color:var(--light);margin-top:4px;}
-.scard.c .n{color:#66bb6a;} .scard.w .n{color:#ef5350;} .scard.b .n{color:#64b5f6;}
+.res-card{background:#12244a;border-radius:16px;padding:28px 22px;max-width:460px;margin:0 auto;text-align:center;}
+.res-brand{font-size:.8rem;font-weight:600;color:#64b5f6;letter-spacing:.02em;}
+.res-title{font-size:1.5rem;font-weight:700;color:#fff;line-height:1.25;margin-top:12px;}
+.res-ring{position:relative;width:150px;height:150px;margin:22px auto;}
+.res-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.res-ring-txt span{font-size:2.3rem;font-weight:700;color:#fff;line-height:1;}
+.res-ring-txt small{font-size:.75rem;color:var(--light);margin-top:4px;}
+.res-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.res-stat{background:#1b3366;border-radius:12px;padding:12px 4px;}
+.res-stat .n{font-size:1.5rem;font-weight:700;}
+.res-stat .l{font-size:.72rem;color:var(--light);margin-top:4px;}
+.res-stat.c .n{color:#66bb6a;} .res-stat.w .n{color:#ef5350;} .res-stat.b .n{color:#64b5f6;}
 .sum-btns{display:flex;gap:14px;margin-top:22px;}
 .sum-btns button{flex:1;padding:14px;border-radius:12px;border:none;
   font-size:.95rem;font-weight:600;cursor:pointer;transition:opacity .15s;}
 .sum-btns button:hover{opacity:.85;}
 .btn-again{background:linear-gradient(135deg,#4c8eff,#9c27b0);color:#fff;}
+.btn-download{display:block;width:100%;max-width:460px;margin:18px auto 0;padding:16px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#4c8eff,#9c27b0);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;transition:opacity .15s;}
+.btn-download:hover{opacity:.85;}
+.share-label{max-width:460px;margin:16px auto 0;font-size:.75rem;color:var(--light);text-align:left;padding-left:4px;}
+.share-msg{max-width:460px;margin:6px auto 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-size:.9rem;line-height:1.45;color:#d6e4ff;}
+.share-msg span{flex:1;}
+.share-msg button{flex-shrink:0;padding:9px 14px;border-radius:10px;border:none;background:rgba(255,255,255,.14);color:#fff;
+  font-size:.82rem;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.share-msg button:hover{opacity:.85;}
 .btn-home {background:rgba(255,255,255,.1);color:#fff;}
 
 /* ── INLINE BLANK INPUT ── */
@@ -518,9 +531,13 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-heigh
   /* ── Pantalla de resultados ── */
   .sum-card{padding:24px 16px;border-radius:14px;}
   .sum-card h2{font-size:1.5rem;}
-  .sgrid{grid-template-columns:1fr 1fr;}
+  .res-card{padding:22px 12px;}
+  .res-brand{font-size:.72rem;}
+  .res-title{font-size:1.3rem;}
+  .res-stat .n{font-size:1.25rem;}
+  .res-stat .l{font-size:.66rem;}
   .sum-btns{flex-direction:column;}
-  .grade-ring{width:100px;height:100px;font-size:1.8rem;}
+  .res-ring{width:130px;height:130px;}
 }
 </style>
 </head>
@@ -811,17 +828,29 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-heigh
 <div id="screen-summary" class="screen">
   <div class="center">
     <div class="sum-card">
-      <h2>🏆 Resultados Finales</h2>
-      <div class="grade-ring" id="grade-ring">
-        <span id="s-pct">0%</span><small>Precisión</small>
+      <div class="res-card" id="result-card">
+        <div class="res-brand">Listening Lab · Immersa Academy · Teacher Isa</div>
+        <div class="res-title">Mis resultados del test de listening</div>
+        <div class="res-ring">
+          <svg viewBox="0 0 130 130" width="100%" height="100%" aria-hidden="true">
+            <circle cx="65" cy="65" r="54" fill="none" stroke="#2a3f73" stroke-width="12"/>
+            <circle id="ring-arc" cx="65" cy="65" r="54" fill="none" stroke="#4caf50" stroke-width="12"
+              stroke-linecap="round" stroke-dasharray="0 339.3" transform="rotate(-90 65 65)"/>
+          </svg>
+          <div class="res-ring-txt"><span id="s-pct">0%</span><small>precisión</small></div>
+        </div>
+        <div class="res-stats">
+          <div class="res-stat c"><div class="n" id="s-cor">0</div><div class="l">Aciertos</div></div>
+          <div class="res-stat w"><div class="n" id="s-err">0</div><div class="l">Fallos</div></div>
+          <div class="res-stat b"><div class="n" id="s-pts">0</div><div class="l">Puntos</div></div>
+          <div class="res-stat b"><div class="n" id="s-comp">0%</div><div class="l">Completado</div></div>
+        </div>
       </div>
-      <div class="sgrid">
-        <div class="scard b"><div class="n" id="s-tot">0</div><div class="l">Huecos Totales</div></div>
-        <div class="scard c"><div class="n" id="s-cor">0</div><div class="l">Aciertos</div></div>
-        <div class="scard w"><div class="n" id="s-err">0</div><div class="l">Fallos</div></div>
-        <div class="scard b"><div class="n" id="s-pts">0</div><div class="l">Puntos</div></div>
-        <div class="scard b"><div class="n" id="s-comp">0%</div><div class="l">Completado</div></div>
-        <div class="scard b"><div class="n" id="s-ls">0/10</div><div class="l">Puntuación Listening</div></div>
+      <button class="btn-download" onclick="shareResult()">📸 Descargar mi resultado</button>
+      <div class="share-label">Comparte tu avance con la comunidad</div>
+      <div class="share-msg">
+        <span id="share-msg-text">Acabo de hacer el test de listening y este fue mi resultado. ¡Seguimos trabajando! 💪🏻</span>
+        <button id="copy-msg-btn" onclick="copyShareMsg()">Copiar mensaje</button>
       </div>
       <div class="sum-btns">
         <button class="btn-again" onclick="restart()">🔄 Intentar de nuevo</button>
@@ -852,6 +881,12 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;min-heigh
 // ── Access gate ───────────────────────────────────────────────────────────────
 (function(){
   const prog=new URLSearchParams(location.search).get('p')||'';
+  if(prog==='reto'){
+    // Reto de 15 días: acceso libre, sin contraseña
+    document.getElementById('access-gate').classList.add('hidden');
+    document.getElementById('screen-url').classList.add('active');
+    return;
+  }
   const isFluency=prog==='fluency';
 
   const configs={
@@ -1028,11 +1063,19 @@ const FEATURED_VIDEOS=[
   {url:'https://vimeo.com/1211104199/90cb0d7f8f?share=copy',title:'Video 19',sub:'🇺🇸 English · Intermediate'},
 ];
 
+// ── Reto de 15 días: entiende series sin subtítulos (link ?p=reto, sin contraseña) ──
+const RETO_VIDEOS=[
+  {url:'https://vimeo.com/1249460735/f8b8adf886?fl=tl&fe=ec&share=copy',title:'Reto día 1',sub:'Reto 15 días',fixedTitle:true},
+];
+
+const PROGRAM=new URLSearchParams(location.search).get('p')||'';
+const ACTIVE_VIDEOS=PROGRAM==='reto'?RETO_VIDEOS:FEATURED_VIDEOS;
+
 function initFeaturedVideos(){
   const grid=document.getElementById('featured-grid');
   if(!grid)return;
   grid.innerHTML='';
-  FEATURED_VIDEOS.forEach(v=>{
+  ACTIVE_VIDEOS.forEach(v=>{
     const card=document.createElement('div');
     card.className='vid-card';
     card.onclick=()=>pickFeaturedVideo(v.url);
@@ -1044,7 +1087,7 @@ function initFeaturedVideos(){
         const src=d.thumbnail_url.replace(/(_\d+x\d+)(\?|$)/,'_640x360$2');
         card.querySelector('.vid-thumb').innerHTML=`<img src="${src}" alt="${d.title||v.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
       }
-      if(d.title){
+      if(d.title&&!v.fixedTitle){
         card.querySelector('.vid-title').textContent=d.title;
         v.title=d.title; // ← save real title back to array so search works
       }
@@ -1059,7 +1102,7 @@ function searchVideos(){
   const container=document.getElementById('search-results');
   container.innerHTML='';
   if(!q)return;
-  const matches=FEATURED_VIDEOS.filter(v=>
+  const matches=ACTIVE_VIDEOS.filter(v=>
     v.title.toLowerCase().includes(q)||(v.sub||'').toLowerCase().includes(q)
   );
   if(matches.length===0){
@@ -1080,7 +1123,7 @@ function searchVideos(){
         const src=d.thumbnail_url.replace(/(_\d+x\d+)(\?|$)/,'_640x360$2');
         card.querySelector('.vid-thumb').innerHTML=`<img src="${src}" alt="${d.title||v.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
       }
-      if(d.title) card.querySelector('.vid-title').textContent=d.title;
+      if(d.title&&!v.fixedTitle) card.querySelector('.vid-title').textContent=d.title;
     }).catch(()=>{});
   });
   container.appendChild(grid);
@@ -2402,13 +2445,13 @@ function endGame(){
   const acc=total>0?Math.round((S.cor/total)*100):0;
   const comp=total>0?Math.round((done/total)*100):0;
   document.getElementById('s-pct').textContent=acc+'%';
-  document.getElementById('s-tot').textContent=total;
   document.getElementById('s-cor').textContent=S.cor;
   document.getElementById('s-err').textContent=S.err;
   document.getElementById('s-pts').textContent=S.score;
   document.getElementById('s-comp').textContent=comp+'%';
-  document.getElementById('s-ls').textContent=(acc/10).toFixed(1)+'/10';
-  document.getElementById('grade-ring').style.borderColor=acc>=80?'#4caf50':acc>=60?'#ff9800':'#e53935';
+  const arc=document.getElementById('ring-arc');
+  arc.setAttribute('stroke',acc>=80?'#4caf50':acc>=60?'#ff9800':'#e53935');
+  arc.setAttribute('stroke-dasharray',(339.3*acc/100)+' 339.3');
 
   // Build transcript review
   buildTranscriptReview();
@@ -2484,6 +2527,74 @@ function restart(){
   S.blanks=makeBlanks(S.captions,S.pct,S.phraseLen);
   S.blankResults=new Array(S.blanks.length).fill(null);
   show('screen-game');initPlayer();
+}
+
+function copyShareMsg(){
+  const txt=document.getElementById('share-msg-text').textContent;
+  const btn=document.getElementById('copy-msg-btn');
+  const done=()=>{btn.textContent='¡Copiado!';setTimeout(()=>{btn.textContent='Copiar mensaje';},2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());
+  }else fallback();
+  function fallback(){
+    const ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    ta.remove();
+  }
+}
+
+async function shareResult(){
+  const pct=Math.max(0,Math.min(100,parseInt(document.getElementById('s-pct').textContent)||0));
+  const cor=document.getElementById('s-cor').textContent;
+  const err=document.getElementById('s-err').textContent;
+  const pts=document.getElementById('s-pts').textContent;
+  const comp=document.getElementById('s-comp').textContent;
+  const ringCol=pct>=80?'#4caf50':pct>=60?'#ff9800':'#e53935';
+  const W=1080,c=document.createElement('canvas');c.width=W;c.height=W;
+  const x=c.getContext('2d');
+  const F='system-ui,-apple-system,Segoe UI,Arial,sans-serif';
+  x.fillStyle='#12244a';x.fillRect(0,0,W,W);
+  x.textAlign='center';
+  x.fillStyle='#64b5f6';x.font='600 36px '+F;
+  x.fillText('Listening Lab · Immersa Academy · Teacher Isa',W/2,110);
+  x.fillStyle='#ffffff';x.font='700 76px '+F;
+  x.fillText('Mis resultados del',W/2,270);
+  x.fillText('test de listening',W/2,360);
+  const cx=W/2,cy=555,r=150;
+  x.lineWidth=36;x.lineCap='round';
+  x.strokeStyle='#2a3f73';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();
+  if(pct>0){
+    x.strokeStyle=ringCol;x.beginPath();
+    x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*pct/100);x.stroke();
+  }
+  x.fillStyle='#ffffff';x.font='700 100px '+F;
+  x.fillText(pct+'%',cx,cy+30);
+  x.fillStyle='#b0c4de';x.font='400 32px '+F;
+  x.fillText('precisión',cx,cy+80);
+  const stats=[[cor,'Aciertos','#66bb6a'],[err,'Fallos','#ef5350'],[pts,'Puntos','#64b5f6'],[comp,'Completado','#64b5f6']];
+  const tw=222,gap=16,tx0=(W-(tw*4+gap*3))/2,ty=770,th=170;
+  stats.forEach((s,i)=>{
+    const tx=tx0+i*(tw+gap);
+    x.fillStyle='#1b3366';
+    x.beginPath();x.roundRect?x.roundRect(tx,ty,tw,th,24):x.rect(tx,ty,tw,th);x.fill();
+    x.fillStyle=s[2];x.font='700 68px '+F;
+    x.fillText(s[0],tx+tw/2,ty+88);
+    x.fillStyle='#b0c4de';x.font='400 28px '+F;
+    x.fillText(s[1],tx+tw/2,ty+135);
+  });
+  c.toBlob(async blob=>{
+    if(!blob) return;
+    const file=new File([blob],'mis-resultados-listening-lab.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return;}catch(e){if(e&&e.name==='AbortError')return;}
+    }
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='mis-resultados-listening-lab.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },'image/png');
 }
 
 function goHome(){
