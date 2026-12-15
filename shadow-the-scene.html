@@ -1065,7 +1065,6 @@ const FEATURED_VIDEOS=[
 
 // ── Reto de 15 días: entiende series sin subtítulos (link ?p=reto, sin contraseña) ──
 const RETO_VIDEOS=[
-  {url:'https://vimeo.com/1249460735/f8b8adf886?fl=tl&fe=ec&share=copy',title:'Reto día 1',sub:'Reto 15 días',fixedTitle:true},
 ];
 
 const PROGRAM=new URLSearchParams(location.search).get('p')||'';
@@ -1075,6 +1074,11 @@ function initFeaturedVideos(){
   const grid=document.getElementById('featured-grid');
   if(!grid)return;
   grid.innerHTML='';
+  if(!ACTIVE_VIDEOS.length){
+    grid.style.display='block';
+    grid.innerHTML='<div class="search-empty">Los videos del reto aparecerán aquí. Mientras tanto, pega el link de un video arriba para practicar.</div>';
+    return;
+  }
   ACTIVE_VIDEOS.forEach(v=>{
     const card=document.createElement('div');
     card.className='vid-card';
